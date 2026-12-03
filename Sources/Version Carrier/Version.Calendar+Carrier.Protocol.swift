@@ -1,9 +1,9 @@
 #if Carrier && Calendar
-public import Carrier
-public import Version
+    public import Carrier
+    public import Version
 
-extension Version.Calendar: Carrier.`Protocol` {
+    extension Version.Calendar: Carrier.`Protocol` {
 
-    public typealias Underlying = Version.Calendar
-}
+        public typealias Underlying = Version.Calendar
+    }
 #endif

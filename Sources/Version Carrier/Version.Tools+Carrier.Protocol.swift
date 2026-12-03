@@ -1,9 +1,9 @@
 #if Carrier
-public import Carrier
-public import Version
+    public import Carrier
+    public import Version
 
-extension Version.Tools: Carrier.`Protocol` {
+    extension Version.Tools: Carrier.`Protocol` {
 
-    public typealias Underlying = Version.Tools
-}
+        public typealias Underlying = Version.Tools
+    }
 #endif

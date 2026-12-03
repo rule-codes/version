@@ -1,6 +1,6 @@
 #if Carrier
-import Testing
-import Version_Carrier
+    import Testing
+    import Version_Carrier
 
-@Suite struct `Version Carrier Tests` {}
+    @Suite struct `Version Carrier Tests` {}
 #endif
