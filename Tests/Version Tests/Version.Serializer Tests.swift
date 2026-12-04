@@ -36,7 +36,7 @@
         @Test func `calendar serializer appends canonical UTF 8 without replacing prefix`() throws {
             let value = Version.Calendar.full(
                 year: -1,
-                month: try Gregorian.Month(9),
+                month: try Calendar::Calendar.Gregorian.Month(9),
                 micro: .init(UInt.max),
                 modifier: "rélease"
             )

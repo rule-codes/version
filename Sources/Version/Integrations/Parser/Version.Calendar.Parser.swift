@@ -40,9 +40,9 @@
                     range: Self.range(from: 0, to: offset)
                 )
             }
-            let year = Gregorian.Year(rawYear)
+            let year = Calendar::Calendar.Gregorian.Year(rawYear)
 
-            var month: Gregorian.Month?
+            var month: Calendar::Calendar.Gregorian.Month?
             var micro: Swift::UInt?
 
             if Self.consume(0x2E, from: &input) {
@@ -56,8 +56,8 @@
                         range: Self.range(from: monthStart, to: offset)
                     )
                 }
-                do throws(Gregorian.Month.Error) {
-                    month = try Gregorian.Month(rawMonth)
+                do throws(Calendar::Calendar.Gregorian.Month.Error) {
+                    month = try Calendar::Calendar.Gregorian.Month(rawMonth)
                 } catch {
                     throw .invalidMonth(
                         input: originalString,

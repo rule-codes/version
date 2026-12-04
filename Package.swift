@@ -26,7 +26,7 @@ let package = Package(
         .trait(name: "Bytes", description: "Shared byte representation for parsing and serialization"),
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/calendar-gregorian", branch: "main"),
+        .package(url: "https://github.com/rule-codes/calendar", branch: "main", traits: [.trait(name: "Gregorian", condition: .when(traits: ["Calendar"]))]),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/parser", branch: "main"),
@@ -43,7 +43,7 @@ let package = Package(
         .target(
             name: "Version",
             dependencies: [
-                .product(name: "Calendar Gregorian", package: "calendar-gregorian", condition: .when(traits: ["Calendar"])),
+                .product(name: "Calendar Gregorian", package: "calendar", condition: .when(traits: ["Calendar"])),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["Bytes", "Parser", "Serializer"])),
                 .product(name: "Parser", package: "parser", condition: .when(traits: ["Parser"])),
@@ -84,7 +84,7 @@ let package = Package(
             name: "Version Calendar Parser Tests",
             dependencies: [
                 .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Parser"])),
-                .product(name: "Calendar Gregorian", package: "calendar-gregorian", condition: .when(traits: ["Calendar"])), .target(name: "Version"),
+                .product(name: "Calendar Gregorian", package: "calendar", condition: .when(traits: ["Calendar"])), .target(name: "Version"),
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["Parser"])), .product(name: "Parser", package: "parser", condition: .when(traits: ["Parser"])),
                 .product(name: "ASCII", package: "ascii", condition: .when(traits: ["Parser"])), .product(name: "Checkpoint", package: "checkpoint", condition: .when(traits: ["Parser"])),
                 .product(name: "Cursor", package: "cursor", condition: .when(traits: ["Parser"])), .product(name: "Iterator", package: "iterator", condition: .when(traits: ["Parser"])),

@@ -6,9 +6,9 @@
     @Suite struct `Version.Calendar Tests` {
         @Test
         func `Calendar cases retain their components`() throws {
-            let month = try Gregorian.Month(5)
+            let month = try Calendar::Calendar.Gregorian.Month(5)
             let version = Version.Calendar.full(
-                year: Gregorian.Year(2026),
+                year: Calendar::Calendar.Gregorian.Year(2026),
                 month: month,
                 micro: 13,
                 modifier: "rc1"
@@ -18,15 +18,15 @@
 
         @Test
         func `Modifier-bearing calendar versions sort before releases`() throws {
-            let month = try Gregorian.Month(5)
+            let month = try Calendar::Calendar.Gregorian.Month(5)
             let prerelease = Version.Calendar.full(
-                year: Gregorian.Year(2026),
+                year: Calendar::Calendar.Gregorian.Year(2026),
                 month: month,
                 micro: 13,
                 modifier: "rc1"
             )
             let release = Version.Calendar.full(
-                year: Gregorian.Year(2026),
+                year: Calendar::Calendar.Gregorian.Year(2026),
                 month: month,
                 micro: 13
             )
@@ -36,7 +36,7 @@
 
     extension `Version.Calendar Tests` {
         @Test func `full unsigned micro range supports formatting and ordering`() throws {
-            let month = try Gregorian.Month(9)
+            let month = try Calendar::Calendar.Gregorian.Month(9)
             let maximum = Version.Calendar.full(year: 2026, month: month, micro: .init(UInt.max))
             let previous = Version.Calendar.full(year: 2026, month: month, micro: .init(UInt.max - 1))
             #expect(previous < maximum)
@@ -45,7 +45,7 @@
         }
 
         @Test func `ordering distinguishes precision and agrees with equality`() throws {
-            let month = try Gregorian.Month(9)
+            let month = try Calendar::Calendar.Gregorian.Month(9)
             let values: [Version.Calendar] = [
                 .yearOnly(year: -1), .yearOnly(year: 2026),
                 .yearMonth(year: 2026, month: month),

@@ -136,14 +136,14 @@
         }
 
         @Test
-        func `Month out of range (>12) rejected via Gregorian.Month validation`() {
+        func `Month out of range (>12) rejected via Calendar::Calendar.Gregorian.Month validation`() {
             #expect(throws: Version.Calendar.Error.self) {
                 try Version.Calendar(parsing: "2026.13.01")
             }
         }
 
         @Test
-        func `Month zero rejected via Gregorian.Month validation`() {
+        func `Month zero rejected via Calendar::Calendar.Gregorian.Month validation`() {
             #expect(throws: Version.Calendar.Error.self) {
                 try Version.Calendar(parsing: "2026.00.01")
             }

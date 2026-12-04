@@ -6,13 +6,13 @@
 
         public enum Calendar: Swift::Sendable, Swift::Hashable, Swift::Comparable, Swift::CustomStringConvertible {
 
-            case yearOnly(year: Gregorian.Year, modifier: Swift::String? = nil)
+            case yearOnly(year: Calendar::Calendar.Gregorian.Year, modifier: Swift::String? = nil)
 
-            case yearMonth(year: Gregorian.Year, month: Gregorian.Month, modifier: Swift::String? = nil)
+            case yearMonth(year: Calendar::Calendar.Gregorian.Year, month: Calendar::Calendar.Gregorian.Month, modifier: Swift::String? = nil)
 
             case full(
-                year: Gregorian.Year,
-                month: Gregorian.Month,
+                year: Calendar::Calendar.Gregorian.Year,
+                month: Calendar::Calendar.Gregorian.Month,
                 micro: Micro.Value,
                 modifier: Swift::String? = nil
             )
