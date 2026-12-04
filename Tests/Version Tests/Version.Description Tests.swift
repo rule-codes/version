@@ -57,17 +57,15 @@ extension `Version.Description Tests`.`Version ranges sets and phases preserve t
 
     @Test
     func `Half-open caret range prints canonical form`() {
-        let range = Version.Range<Version.Semantic>.upToNextMajor(
-            from: Version.Semantic(major: 1, minor: 0, patch: 0)
-        )
+        let range = Version.Range<Version.Semantic>(Version.Semantic(major: 1, minor: 0, patch: 0)..<Version.Semantic(major: 2, minor: 0, patch: 0))
         #expect(range.description == "[1.0.0, 2.0.0)")
     }
 
     @Test
     func `Mixed version bounds print an open lower and closed upper endpoint`() {
         let range = Version.Range<Version.Semantic>(
-            lowerBound: .exclusive(Version.Semantic(major: 1, minor: 0, patch: 0)),
-            upperBound: .inclusive(Version.Semantic(major: 2, minor: 0, patch: 0))
+            lower: .exclusive(Version.Semantic(major: 1, minor: 0, patch: 0)),
+            upper: .inclusive(Version.Semantic(major: 2, minor: 0, patch: 0))
         )
         #expect(range.description == "(1.0.0, 2.0.0]")
     }
@@ -75,14 +73,14 @@ extension `Version.Description Tests`.`Version ranges sets and phases preserve t
     @Test
     func `One-sided unbounded prints with infinity symbol`() {
         let upperOpen = Version.Range<Version.Semantic>(
-            lowerBound: .inclusive(Version.Semantic(major: 1, minor: 0, patch: 0)),
-            upperBound: .unbounded
+            lower: .inclusive(Version.Semantic(major: 1, minor: 0, patch: 0)),
+            upper: .unbounded
         )
         #expect(upperOpen.description == "[1.0.0, +∞)")
 
         let lowerOpen = Version.Range<Version.Semantic>(
-            lowerBound: .unbounded,
-            upperBound: .exclusive(Version.Semantic(major: 2, minor: 0, patch: 0))
+            lower: .unbounded,
+            upper: .exclusive(Version.Semantic(major: 2, minor: 0, patch: 0))
         )
         #expect(lowerOpen.description == "(-∞, 2.0.0)")
     }
@@ -113,9 +111,7 @@ extension `Version.Description Tests`.`Version ranges sets and phases preserve t
 
     @Test
     func `Range delegates description, labels in debug`() {
-        let interval = Version.Range<Version.Semantic>.upToNextMajor(
-            from: Version.Semantic(major: 1, minor: 0, patch: 0)
-        )
+        let interval = Version.Range<Version.Semantic>(Version.Semantic(major: 1, minor: 0, patch: 0)..<Version.Semantic(major: 2, minor: 0, patch: 0))
         let set: Version.Set<Version.Semantic> = .range(interval)
         #expect(set.description == "[1.0.0, 2.0.0)")
         #expect(set.debugDescription == ".range([1.0.0, 2.0.0))")

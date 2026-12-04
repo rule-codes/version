@@ -16,7 +16,7 @@
 
         @Suite struct `Round trip` {}
 
-        @Suite struct `Error cases` {}
+        @Suite struct `Rejection` {}
     }
 
     extension Version.Calendar.`Calendar version`.`Construction` {
@@ -106,7 +106,7 @@
         }
     }
 
-    extension Version.Calendar.`Calendar version`.`Error cases` {
+    extension Version.Calendar.`Calendar version`.`Rejection` {
         @Test
         func `Empty rejected`() {
             #expect(throws: Version.Calendar.Error.self) {
@@ -150,7 +150,7 @@
         }
     }
 
-    extension Version.Calendar.`Calendar version`.`Error cases` {
+    extension Version.Calendar.`Calendar version`.`Rejection` {
         @Test(arguments: [
             "\(UInt.max)", "\(UInt(Int.max) + 1)", "2026.\(UInt.max)",
             "2026.09.\(UInt.max)0",

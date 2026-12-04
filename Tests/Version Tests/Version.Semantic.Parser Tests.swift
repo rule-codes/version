@@ -8,7 +8,7 @@
 
     @Suite struct `Version.Semantic.Parser Tests` {
         @Test
-        func `Parses a bare version from byte input`() throws(Version.Semantic.ParserError) {
+        func `Parses a bare version from byte input`() throws(Version.Semantic.Parser.Error) {
             var input = [Byte](utf8: "1.2.3")[...]
             let version = try Version.Semantic.Parser().parse(&input)
             #expect(version.major.underlying == 1)
@@ -17,15 +17,15 @@
         }
 
         @Test
-        func `Parses pre-release and build metadata from byte input`() throws(Version.Semantic.ParserError) {
+        func `Parses pre-release and build metadata from byte input`() throws(Version.Semantic.Parser.Error) {
             var input = [Byte](utf8: "1.2.3-alpha.1+sha.abc123")[...]
             let version = try Version.Semantic.Parser().parse(&input)
-            #expect(version.preReleaseIdentifiers == [.alphanumeric("alpha"), .numeric(1)])
-            #expect(version.buildMetadataIdentifiers == ["sha", "abc123"])
+            #expect(version.prerelease == [.alphanumeric("alpha"), .numeric(1)])
+            #expect(version.build == ["sha", "abc123"])
         }
 
         @Test
-        func `Greedy consumption stops at non-version byte`() throws(Version.Semantic.ParserError) {
+        func `Greedy consumption stops at non-version byte`() throws(Version.Semantic.Parser.Error) {
             var input = [Byte](utf8: "1.2.3 trailing")[...]
             let version = try Version.Semantic.Parser().parse(&input)
             #expect(version.major.underlying == 1)
@@ -36,7 +36,7 @@
         @Test
         func `Invalid version syntax throws typed error`() {
             var input = [Byte](utf8: "1.2")[...]
-            #expect(throws: Version.Semantic.ParserError.self) {
+            #expect(throws: Version.Semantic.Parser.Error.self) {
                 _ = try Version.Semantic.Parser().parse(&input)
             }
         }
@@ -44,13 +44,13 @@
         @Test
         func `Empty input throws typed error`() {
             var input = [Byte](utf8: "")[...]
-            #expect(throws: Version.Semantic.ParserError.self) {
+            #expect(throws: Version.Semantic.Parser.Error.self) {
                 _ = try Version.Semantic.Parser().parse(&input)
             }
         }
 
         @Test
-        func `Default parser uses byte input`() throws(Version.Semantic.ParserError) {
+        func `Default parser uses byte input`() throws(Version.Semantic.Parser.Error) {
             var input = [Byte](utf8: "3.4.5")[...]
             let version = try Version.Semantic.parser.parse(&input)
             #expect(version.major.underlying == 3)
@@ -71,15 +71,15 @@
         @Test func `pre-release scan stops where the SemVer bytes end`() throws {
             var input = [Byte](utf8: "1.0.0-rc tail")[...]
             let value = try Version.Semantic.Parser().parse(&input)
-            #expect(value.preReleaseIdentifiers == [.alphanumeric("rc")])
+            #expect(value.prerelease == [.alphanumeric("rc")])
             #expect(input.map(\.bitPattern) == Array(" tail".utf8))
         }
 
         @Test func `build metadata scan stops where the SemVer bytes end`() throws {
             var input = [Byte](utf8: "1.0.0-rc.1+sha.abc tail")[...]
             let value = try Version.Semantic.Parser().parse(&input)
-            #expect(value.preReleaseIdentifiers == [.alphanumeric("rc"), .numeric(1)])
-            #expect(value.buildMetadataIdentifiers == ["sha", "abc"])
+            #expect(value.prerelease == [.alphanumeric("rc"), .numeric(1)])
+            #expect(value.build == ["sha", "abc"])
             #expect(input.map(\.bitPattern) == Array(" tail".utf8))
         }
 
@@ -91,7 +91,7 @@
         @Test func `numeric overflow reports the whole digit run`() {
             let digits = "\(UInt.max)0"
             var input = [Byte](utf8: digits + ".2.3")[...]
-            do {
+            do throws(Version.Semantic.Parser.Error) {
                 _ = try Version.Semantic.Parser().parse(&input)
                 Issue.record("Expected overflow rejection")
             } catch {

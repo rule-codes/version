@@ -2,14 +2,14 @@ extension Version {
 
     public struct Range<Underlying: Swift::Hashable & Swift::Comparable>: Swift::Hashable {
 
-        public let lowerBound: Bound
+        public let lower: Bound
 
-        public let upperBound: Bound
+        public let upper: Bound
 
         @inlinable
-        public init(lowerBound: Bound, upperBound: Bound) {
-            self.lowerBound = lowerBound
-            self.upperBound = upperBound
+        public init(lower: Bound, upper: Bound) {
+            self.lower = lower
+            self.upper = upper
         }
     }
 }
@@ -17,22 +17,22 @@ extension Version {
 extension Version.Range {
     @inlinable
     public static var all: Self {
-        Self(lowerBound: .unbounded, upperBound: .unbounded)
+        Self(lower: .unbounded, upper: .unbounded)
     }
 
     @inlinable
     public static func exact(_ version: Underlying) -> Self {
-        Self(lowerBound: .inclusive(version), upperBound: .inclusive(version))
+        Self(lower: .inclusive(version), upper: .inclusive(version))
     }
 
     @inlinable
     public func contains(_ version: Underlying) -> Swift::Bool {
-        switch self.lowerBound {
+        switch self.lower {
         case .unbounded: break
         case .inclusive(let lower): if version < lower { return false }
         case .exclusive(let lower): if version <= lower { return false }
         }
-        switch self.upperBound {
+        switch self.upper {
         case .unbounded: break
         case .inclusive(let upper): if version > upper { return false }
         case .exclusive(let upper): if version >= upper { return false }
@@ -47,7 +47,7 @@ extension Version.Range {
 
     @inlinable
     public var isEmpty: Swift::Bool {
-        switch (self.lowerBound, self.upperBound) {
+        switch (self.lower, self.upper) {
         case (.unbounded, _), (_, .unbounded):
             return false
 
@@ -66,22 +66,22 @@ extension Version.Range {
     @inlinable
     public func intersection(_ other: Self) -> Self {
         Self(
-            lowerBound: Self.maxLowerBound(self.lowerBound, other.lowerBound),
-            upperBound: Self.minUpperBound(self.upperBound, other.upperBound)
+            lower: Self.maxLowerBound(self.lower, other.lower),
+            upper: Self.minUpperBound(self.upper, other.upper)
         )
     }
 
     @inlinable
     public func overlaps(_ other: Self) -> Swift::Bool {
-
-        !self.intersection(other).isEmpty
+        let shared = self.intersection(other)
+        return !shared.isEmpty
     }
 
     @inlinable
     public func isSubset(of other: Self) -> Swift::Bool {
         if self.isEmpty { return true }
-        return Self.lowerCoversOrEqual(other.lowerBound, vs: self.lowerBound)
-            && Self.upperCoversOrEqual(other.upperBound, vs: self.upperBound)
+        return Self.lowerCoversOrEqual(other.lower, vs: self.lower)
+            && Self.upperCoversOrEqual(other.upper, vs: self.upper)
     }
 
     @inlinable
@@ -171,7 +171,7 @@ where Underlying: Swift::CustomStringConvertible {
 
     public var description: Swift::String {
         let left: Swift::String
-        switch self.lowerBound {
+        switch self.lower {
         case .unbounded:
             left = "(-∞"
 
@@ -182,7 +182,7 @@ where Underlying: Swift::CustomStringConvertible {
             left = "(" + value.description
         }
         let right: Swift::String
-        switch self.upperBound {
+        switch self.upper {
         case .unbounded:
             right = "+∞)"
 
@@ -201,8 +201,8 @@ extension Version.Range {
     @inlinable
     public init(_ range: Swift::Range<Underlying>) {
         self.init(
-            lowerBound: .inclusive(range.lowerBound),
-            upperBound: .exclusive(range.upperBound)
+            lower: .inclusive(range.lowerBound),
+            upper: .exclusive(range.upperBound)
         )
     }
 }

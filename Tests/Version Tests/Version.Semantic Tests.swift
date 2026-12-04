@@ -9,8 +9,8 @@ extension `Version.Semantic Tests` {
                 major: 1,
                 minor: 2,
                 patch: 3,
-                preReleaseIdentifiers: [.alphanumeric("rc"), .numeric(1)],
-                buildMetadataIdentifiers: ["build", "42"]
+                prerelease: [.alphanumeric("rc"), .numeric(1)],
+                build: ["build", "42"]
             )
             #expect(version.description == "1.2.3-rc.1+build.42")
         }
@@ -21,13 +21,13 @@ extension `Version.Semantic Tests` {
                 major: 1,
                 minor: 0,
                 patch: 0,
-                buildMetadataIdentifiers: ["a"]
+                build: ["a"]
             )
             let rhs = Version.Semantic(
                 major: 1,
                 minor: 0,
                 patch: 0,
-                buildMetadataIdentifiers: ["b"]
+                build: ["b"]
             )
             #expect(lhs == rhs)
             #expect(lhs.hashValue == rhs.hashValue)
@@ -39,7 +39,7 @@ extension `Version.Semantic Tests` {
                 major: 1,
                 minor: 0,
                 patch: 0,
-                preReleaseIdentifiers: [.alphanumeric("rc"), .numeric(1)]
+                prerelease: [.alphanumeric("rc"), .numeric(1)]
             )
             let release = Version.Semantic(major: 1, minor: 0, patch: 0)
             #expect(prerelease < release)

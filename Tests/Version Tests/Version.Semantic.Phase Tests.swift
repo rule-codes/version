@@ -23,7 +23,7 @@ extension `Version.Semantic.Phase Tests` {
                 major: 0,
                 minor: 9,
                 patch: 0,
-                preReleaseIdentifiers: [.alphanumeric("rc"), .numeric(1)]
+                prerelease: [.alphanumeric("rc"), .numeric(1)]
             )
             #expect(v.phase == .initial)
         }

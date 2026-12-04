@@ -10,22 +10,24 @@ extension Version {
 
         public let patch: Patch.Value
 
-        public let preReleaseIdentifiers: [Identifier]
+        /// The pre-release identifiers after `-`, such as `rc` and `1` in `1.0.0-rc.1`.
+        public let prerelease: [Identifier]
 
-        public let buildMetadataIdentifiers: [Swift::String]
+        /// The build metadata identifiers after `+`, such as `001` in `1.0.0+001`.
+        public let build: [Swift::String]
 
         public init(
             major: Major.Value,
             minor: Minor.Value,
             patch: Patch.Value,
-            preReleaseIdentifiers: [Identifier] = [],
-            buildMetadataIdentifiers: [Swift::String] = []
+            prerelease: [Identifier] = [],
+            build: [Swift::String] = []
         ) {
             self.major = major
             self.minor = minor
             self.patch = patch
-            self.preReleaseIdentifiers = preReleaseIdentifiers
-            self.buildMetadataIdentifiers = buildMetadataIdentifiers
+            self.prerelease = prerelease
+            self.build = build
         }
 
     }
@@ -34,18 +36,18 @@ extension Version {
 extension Version.Semantic {
     public var description: Swift::String {
         var value = "\(major.underlying).\(minor.underlying).\(patch.underlying)"
-        if !preReleaseIdentifiers.isEmpty {
+        if !prerelease.isEmpty {
             value +=
                 "-"
-                + preReleaseIdentifiers.map { identifier in
+                + prerelease.map { identifier in
                     switch identifier {
                     case .numeric(let number): return Swift::String(number)
                     case .alphanumeric(let text): return text
                     }
                 }.joined(separator: ".")
         }
-        if !buildMetadataIdentifiers.isEmpty {
-            value += "+" + buildMetadataIdentifiers.joined(separator: ".")
+        if !build.isEmpty {
+            value += "+" + build.joined(separator: ".")
         }
         return value
     }
@@ -54,14 +56,14 @@ extension Version.Semantic {
         lhs.major == rhs.major
             && lhs.minor == rhs.minor
             && lhs.patch == rhs.patch
-            && lhs.preReleaseIdentifiers == rhs.preReleaseIdentifiers
+            && lhs.prerelease == rhs.prerelease
     }
 
     public func hash(into hasher: inout Swift::Hasher) {
         hasher.combine(self.major)
         hasher.combine(self.minor)
         hasher.combine(self.patch)
-        hasher.combine(self.preReleaseIdentifiers)
+        hasher.combine(self.prerelease)
     }
 
     public static func < (lhs: Self, rhs: Self) -> Bool {
@@ -69,7 +71,7 @@ extension Version.Semantic {
         if lhs.minor != rhs.minor { return lhs.minor < rhs.minor }
         if lhs.patch != rhs.patch { return lhs.patch < rhs.patch }
 
-        switch (lhs.preReleaseIdentifiers.isEmpty, rhs.preReleaseIdentifiers.isEmpty) {
+        switch (lhs.prerelease.isEmpty, rhs.prerelease.isEmpty) {
         case (true, true): return false
 
         case (true, false): return false
@@ -77,7 +79,7 @@ extension Version.Semantic {
         case (false, true): return true
 
         case (false, false):
-            return Self.compareIdentifiers(lhs.preReleaseIdentifiers, rhs.preReleaseIdentifiers)
+            return Self.compareIdentifiers(lhs.prerelease, rhs.prerelease)
         }
     }
 
@@ -100,5 +102,17 @@ extension Version.Semantic {
 
         @inlinable
         public static var parser: Version.Semantic.Parser { Version.Semantic.Parser() }
+
+        /// The version `text` spells in full, or nil: `1.0` isn't semantic.
+        public init?(parsing text: Swift::String) {
+            var input = Swift::ArraySlice(text.utf8.map(Byte.init(bitPattern:)))
+            do throws(Version.Semantic.Parser.Error) {
+                let parsed = try Version.Semantic.parser.parse(&input)
+                guard input.isEmpty else { return nil }
+                self = parsed
+            } catch {
+                return nil
+            }
+        }
     }
 #endif

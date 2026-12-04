@@ -2,9 +2,9 @@
 
     public import Text
 
-    extension Version.Tools {
+    extension Version.Tools.Parser {
 
-        public enum ParserError: Swift::Error, Swift::Sendable, Swift::Hashable {
+        public enum Error: Swift::Error, Swift::Sendable, Swift::Hashable {
 
             case invalidToolsVersionIdentifierCount(input: Swift::String, range: Text.Range)
 
@@ -16,7 +16,7 @@
         }
     }
 
-    extension Version.Tools.ParserError {
+    extension Version.Tools.Parser.Error {
 
         @inlinable
         public var range: Text.Range {

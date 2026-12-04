@@ -31,12 +31,14 @@
             }
             switch self {
             case .yearOnly(let year, let modifier):
-                return suffixed(Swift::String(year.rawValue), modifier)
+                return suffixed(Swift::String(Swift::Int(year)), modifier)
+
             case .yearMonth(let year, let month, let modifier):
-                return suffixed("\(year.rawValue).\(padded(Swift::UInt(month.rawValue)))", modifier)
+                return suffixed("\(Swift::Int(year)).\(padded(Swift::UInt(Swift::Int(month))))", modifier)
+
             case .full(let year, let month, let micro, let modifier):
                 return suffixed(
-                    "\(year.rawValue).\(padded(Swift::UInt(month.rawValue))).\(padded(micro.underlying))",
+                    "\(Swift::Int(year)).\(padded(Swift::UInt(Swift::Int(month)))).\(padded(micro.underlying))",
                     modifier
                 )
             }
@@ -63,13 +65,13 @@
         ) {
             switch self {
             case .yearOnly(let y, let mod):
-                return (y.rawValue, 0, 0, 0, mod)
+                return (Swift::Int(y), 0, 0, 0, mod)
 
             case .yearMonth(let y, let m, let mod):
-                return (y.rawValue, m.rawValue, 0, 1, mod)
+                return (Swift::Int(y), Swift::Int(m), 0, 1, mod)
 
             case .full(let y, let m, let micro, let mod):
-                return (y.rawValue, m.rawValue, micro.underlying, 2, mod)
+                return (Swift::Int(y), Swift::Int(m), micro.underlying, 2, mod)
             }
         }
 
@@ -83,17 +85,17 @@
         public var debugDescription: Swift::String {
             switch self {
             case .yearOnly(let year, let modifier):
-                return ".yearOnly(year: " + Self.format(year.rawValue)
+                return ".yearOnly(year: " + Self.format(Swift::Int(year))
                     + ", modifier: " + Self.format(modifier) + ")"
 
             case .yearMonth(let year, let month, let modifier):
-                return ".yearMonth(year: " + Self.format(year.rawValue)
-                    + ", month: " + Self.format(month.rawValue)
+                return ".yearMonth(year: " + Self.format(Swift::Int(year))
+                    + ", month: " + Self.format(Swift::Int(month))
                     + ", modifier: " + Self.format(modifier) + ")"
 
             case .full(let year, let month, let micro, let modifier):
-                return ".full(year: " + Self.format(year.rawValue)
-                    + ", month: " + Self.format(month.rawValue)
+                return ".full(year: " + Self.format(Swift::Int(year))
+                    + ", month: " + Self.format(Swift::Int(month))
                     + ", micro: " + Swift::String(micro.underlying)
                     + ", modifier: " + Self.format(modifier) + ")"
             }

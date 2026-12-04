@@ -38,12 +38,12 @@ extension `Version.Semantic.Bumped Tests` {
                 major: 1,
                 minor: 2,
                 patch: 3,
-                preReleaseIdentifiers: [.alphanumeric("rc"), .numeric(1)],
-                buildMetadataIdentifiers: ["build", "42"]
+                prerelease: [.alphanumeric("rc"), .numeric(1)],
+                build: ["build", "42"]
             )
             let bumped = v.bumped.patch
-            #expect(bumped.preReleaseIdentifiers.isEmpty)
-            #expect(bumped.buildMetadataIdentifiers.isEmpty)
+            #expect(bumped.prerelease.isEmpty)
+            #expect(bumped.build.isEmpty)
             #expect(bumped.description == "1.2.4")
         }
 

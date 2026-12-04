@@ -29,7 +29,7 @@ extension `Version.Set Tests` {
         @Test
         func `Range set matches the interval`() {
             let set: Version.Set<Version.Semantic> = .range(
-                .upToNextMajor(from: Version.Semantic(major: 1, minor: 0, patch: 0))
+                Version.Range(Version.Semantic(major: 1, minor: 0, patch: 0)..<Version.Semantic(major: 2, minor: 0, patch: 0))
             )
             #expect(set.contains(Version.Semantic(major: 1, minor: 99, patch: 99)))
             #expect(!set.contains(Version.Semantic(major: 2, minor: 0, patch: 0)))
@@ -39,7 +39,7 @@ extension `Version.Set Tests` {
         func `Union matches any member`() {
             let set: Version.Set<Version.Semantic> = .union([
                 .exact(Version.Semantic(major: 1, minor: 0, patch: 0)),
-                .range(.upToNextMajor(from: Version.Semantic(major: 3, minor: 0, patch: 0))),
+                .range(Version.Range(Version.Semantic(major: 3, minor: 0, patch: 0)..<Version.Semantic(major: 4, minor: 0, patch: 0))),
             ])
             #expect(set.contains(Version.Semantic(major: 1, minor: 0, patch: 0)))
             #expect(set.contains(Version.Semantic(major: 3, minor: 5, patch: 0)))

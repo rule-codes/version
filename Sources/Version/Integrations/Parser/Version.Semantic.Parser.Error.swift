@@ -2,9 +2,9 @@
 
     public import Text
 
-    extension Version.Semantic {
+    extension Version.Semantic.Parser {
 
-        public enum ParserError: Swift::Error, Swift::Sendable, Swift::Hashable {
+        public enum Error: Swift::Error, Swift::Sendable, Swift::Hashable {
 
             case invalidVersionCoreIdentifierCount(
                 input: Swift::String,
@@ -42,7 +42,7 @@
         }
     }
 
-    extension Version.Semantic.ParserError {
+    extension Version.Semantic.Parser.Error {
 
         @inlinable
         public var range: Text.Range {

@@ -11,7 +11,7 @@
         @Suite struct `Version.Tools Parser Tests` {
 
             @Test
-            func `Parses two- and three-component tools versions`() throws(Version.Tools.ParserError) {
+            func `Parses two- and three-component tools versions`() throws(Version.Tools.Parser.Error) {
                 var twoComponent = [Byte](utf8: "6.4")[...]
                 let first = try Version.Tools.Parser().parse(&twoComponent)
                 #expect(first.major.underlying == 6)
@@ -24,7 +24,7 @@
             }
 
             @Test
-            func `Serializer round-trips tools versions`() throws(Version.Tools.ParserError) {
+            func `Serializer round-trips tools versions`() throws(Version.Tools.Parser.Error) {
                 var input = [Byte](utf8: "6.4.1")[...]
                 let version = try Version.Tools.Parser().parse(&input)
                 var output: [Byte] = []
@@ -33,7 +33,7 @@
             }
 
             @Test
-            func `Default parser uses byte input`() throws(Version.Tools.ParserError) {
+            func `Default parser uses byte input`() throws(Version.Tools.Parser.Error) {
                 var input = [Byte](utf8: "6.4")[...]
                 let version = try Version.Tools.parser.parse(&input)
                 #expect(version.major.underlying == 6)

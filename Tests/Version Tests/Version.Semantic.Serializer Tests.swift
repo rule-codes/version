@@ -21,8 +21,8 @@
                 major: 1,
                 minor: 2,
                 patch: 3,
-                preReleaseIdentifiers: [.alphanumeric("alpha"), .numeric(1)],
-                buildMetadataIdentifiers: ["sha", "abc123"]
+                prerelease: [.alphanumeric("alpha"), .numeric(1)],
+                build: ["sha", "abc123"]
             )
             var buffer: [Byte] = []
             Version.Semantic.Serializer().serialize(version, into: &buffer)
@@ -30,7 +30,7 @@
         }
 
         @Test
-        func `Parser and Serializer round-trip`() throws(Version.Semantic.ParserError) {
+        func `Parser and Serializer round-trip`() throws(Version.Semantic.Parser.Error) {
             let inputs = [
                 "0.0.0",
                 "1.0.0",
@@ -59,8 +59,8 @@
                 major: 2,
                 minor: 0,
                 patch: 0,
-                preReleaseIdentifiers: [.alphanumeric("rc"), .numeric(1)],
-                buildMetadataIdentifiers: ["build", "99"]
+                prerelease: [.alphanumeric("rc"), .numeric(1)],
+                build: ["build", "99"]
             )
             var buffer: [Byte] = []
             Version.Semantic.Serializer().serialize(version, into: &buffer)

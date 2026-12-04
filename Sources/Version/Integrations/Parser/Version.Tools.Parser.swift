@@ -16,7 +16,7 @@
     extension Version.Tools.Parser: Parsing {
 
         public typealias Output = Version.Tools
-        public typealias Failure = Version.Tools.ParserError
+        public typealias Failure = Version.Tools.Parser.Error
 
         public func parse(_ input: inout ArraySlice<Byte>) throws(Failure) -> Output {
             let originalLength = Self.findToolsVersionEnd(in: input)
@@ -78,8 +78,8 @@
             }
 
             var value: Swift::UInt = 0
-            for index in 0..<count {
-                let digit = Swift::UInt(input[input.startIndex + index].bitPattern - 0x30)
+            for byte in input.prefix(count) {
+                let digit = Swift::UInt(byte.bitPattern - 0x30)
                 let (scaled, multipliedOverflow) = value.multipliedReportingOverflow(by: 10)
                 let (next, addedOverflow) = scaled.addingReportingOverflow(digit)
                 guard !multipliedOverflow, !addedOverflow else {

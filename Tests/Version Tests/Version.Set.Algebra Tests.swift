@@ -58,7 +58,7 @@ extension `Version.Set.Algebra Tests` {
         func `Intersecting an exact version with a containing range preserves that exact version`() {
             let v = Version.Semantic(major: 1, minor: 5, patch: 0)
             let range: Version.Set<Version.Semantic> = .range(
-                .upToNextMajor(from: Version.Semantic(major: 1, minor: 0, patch: 0))
+                Version.Range(Version.Semantic(major: 1, minor: 0, patch: 0)..<Version.Semantic(major: 2, minor: 0, patch: 0))
             )
             let exact: Version.Set<Version.Semantic> = .exact(v)
             let intersected = exact.intersection(range)
@@ -69,7 +69,7 @@ extension `Version.Set.Algebra Tests` {
         func `Intersection of disjoint exact and range is empty`() {
             let outside = Version.Semantic(major: 2, minor: 5, patch: 0)
             let range: Version.Set<Version.Semantic> = .range(
-                .upToNextMajor(from: Version.Semantic(major: 1, minor: 0, patch: 0))
+                Version.Range(Version.Semantic(major: 1, minor: 0, patch: 0)..<Version.Semantic(major: 2, minor: 0, patch: 0))
             )
             let exact: Version.Set<Version.Semantic> = .exact(outside)
             #expect(exact.intersection(range) == .empty)

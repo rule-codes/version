@@ -24,8 +24,8 @@ extension `Version.Range Tests` {
         @Test
         func `Inclusive lower / exclusive upper is half-open`() {
             let range = Version.Range<Version.Semantic>(
-                lowerBound: .inclusive(Version.Semantic(major: 1, minor: 0, patch: 0)),
-                upperBound: .exclusive(Version.Semantic(major: 2, minor: 0, patch: 0))
+                lower: .inclusive(Version.Semantic(major: 1, minor: 0, patch: 0)),
+                upper: .exclusive(Version.Semantic(major: 2, minor: 0, patch: 0))
             )
             #expect(range.contains(Version.Semantic(major: 1, minor: 0, patch: 0)))
             #expect(range.contains(Version.Semantic(major: 1, minor: 99, patch: 99)))
@@ -36,8 +36,8 @@ extension `Version.Range Tests` {
         @Test
         func `Exclusive lower excludes the lower bound itself`() {
             let range = Version.Range<Version.Semantic>(
-                lowerBound: .exclusive(Version.Semantic(major: 1, minor: 0, patch: 0)),
-                upperBound: .unbounded
+                lower: .exclusive(Version.Semantic(major: 1, minor: 0, patch: 0)),
+                upper: .unbounded
             )
             #expect(!range.contains(Version.Semantic(major: 1, minor: 0, patch: 0)))
             #expect(range.contains(Version.Semantic(major: 1, minor: 0, patch: 1)))
@@ -45,9 +45,7 @@ extension `Version.Range Tests` {
 
         @Test
         func `A next major version range includes its start and excludes the next major version`() {
-            let range: Version.Range<Version.Semantic> = .upToNextMajor(
-                from: Version.Semantic(major: 1, minor: 2, patch: 3)
-            )
+            let range: Version.Range<Version.Semantic> = Version.Range(Version.Semantic(major: 1, minor: 2, patch: 3)..<Version.Semantic(major: 2, minor: 0, patch: 0))
             #expect(range.contains(Version.Semantic(major: 1, minor: 2, patch: 3)))
             #expect(range.contains(Version.Semantic(major: 1, minor: 99, patch: 99)))
             #expect(!range.contains(Version.Semantic(major: 2, minor: 0, patch: 0)))
@@ -56,9 +54,7 @@ extension `Version.Range Tests` {
 
         @Test
         func `A next minor version range includes its start and excludes the next minor version`() {
-            let range: Version.Range<Version.Semantic> = .upToNextMinor(
-                from: Version.Semantic(major: 1, minor: 2, patch: 3)
-            )
+            let range: Version.Range<Version.Semantic> = Version.Range(Version.Semantic(major: 1, minor: 2, patch: 3)..<Version.Semantic(major: 1, minor: 3, patch: 0))
             #expect(range.contains(Version.Semantic(major: 1, minor: 2, patch: 3)))
             #expect(range.contains(Version.Semantic(major: 1, minor: 2, patch: 99)))
             #expect(!range.contains(Version.Semantic(major: 1, minor: 3, patch: 0)))

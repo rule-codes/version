@@ -16,7 +16,7 @@
     extension Version.Semantic.Parser: Parsing {
 
         public typealias Output = Version.Semantic
-        public typealias Failure = Version.Semantic.ParserError
+        public typealias Failure = Version.Semantic.Parser.Error
 
         public func parse(_ input: inout ArraySlice<Byte>) throws(Failure) -> Output {
             let originalLength = Self.findSemVerEnd(in: input)
@@ -29,11 +29,11 @@
             try Self.consumeDelimiter(0x2E, in: &input, offset: &offset, original: originalString)
             let patch = try Self.parseCoreNumber(&input, offset: &offset, in: originalString)
 
-            var preRelease: [Version.Semantic.Identifier] = []
+            var prerelease: [Version.Semantic.Identifier] = []
             if !input.isEmpty, input[input.startIndex + 0].bitPattern == 0x2D {
                 input.removeFirst(1)
                 offset += 1
-                preRelease = try Self.parsePreReleaseIdentifiers(
+                prerelease = try Self.parsePreReleaseIdentifiers(
                     &input,
                     offset: &offset,
                     original: originalString
@@ -55,8 +55,8 @@
                 major: .init(major),
                 minor: .init(minor),
                 patch: .init(patch),
-                preReleaseIdentifiers: preRelease,
-                buildMetadataIdentifiers: build
+                prerelease: prerelease,
+                build: build
             )
         }
 
@@ -97,8 +97,8 @@
             }
 
             var value: Swift::UInt = 0
-            for index in 0..<count {
-                let digit = Swift::UInt(input[input.startIndex + index].bitPattern - 0x30)
+            for byte in input.prefix(count) {
+                let digit = Swift::UInt(byte.bitPattern - 0x30)
                 let (scaled, multipliedOverflow) = value.multipliedReportingOverflow(by: 10)
                 let (next, addedOverflow) = scaled.addingReportingOverflow(digit)
                 guard !multipliedOverflow, !addedOverflow else {

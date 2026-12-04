@@ -5,7 +5,7 @@
     import Text
     import Version
 
-    extension Version.Semantic.ParserError {
+    extension Version.Semantic.Parser.Error {
         @Suite struct Test {
 
             @Test
@@ -49,7 +49,7 @@
             func `A non-SemVer byte ends the prerelease and is left unconsumed`() throws {
                 var input = [Byte](utf8: "1.0.0-alpha!")[...]
                 let value = try Version.Semantic.Parser().parse(&input)
-                #expect(value.preReleaseIdentifiers == [.alphanumeric("alpha")])
+                #expect(value.prerelease == [.alphanumeric("alpha")])
                 #expect(input.map(\.bitPattern) == Array("!".utf8))
             }
 

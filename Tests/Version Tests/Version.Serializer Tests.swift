@@ -14,8 +14,8 @@
                     major: 1,
                     minor: 2,
                     patch: 3,
-                    preReleaseIdentifiers: [.alphanumeric("rc"), .numeric(1)],
-                    buildMetadataIdentifiers: ["build", "42"]
+                    prerelease: [.alphanumeric("rc"), .numeric(1)],
+                    build: ["build", "42"]
                 )
                 var bytes: [Byte] = []
                 Version.Semantic.Serializer().serialize(version, into: &bytes)
