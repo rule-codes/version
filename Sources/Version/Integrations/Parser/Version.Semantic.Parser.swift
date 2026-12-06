@@ -147,6 +147,7 @@
             original originalString: Swift::String
         ) throws(Failure) -> [Version.Semantic.Identifier] {
             var identifiers: [Version.Semantic.Identifier] = []
+            identifiers.reserveCapacity(Self.identifierCount(in: input))
             repeat {
                 let startOffset = offset
                 let (text, count) = Self.takeIdentifier(from: input)
@@ -199,6 +200,7 @@
             original originalString: Swift::String
         ) throws(Failure) -> [Swift::String] {
             var identifiers: [Swift::String] = []
+            identifiers.reserveCapacity(Self.identifierCount(in: input))
             repeat {
                 let startOffset = offset
                 let (text, count) = Self.takeIdentifier(from: input)
@@ -233,6 +235,17 @@
                 count += 1
             }
             return (Self.string(from: input, count: count), count)
+        }
+
+        /// How many dot-separated identifiers lie at the front of `input`, up to the next `+` or
+        /// where the SemVer bytes end.
+        static func identifierCount(in input: ArraySlice<Byte>) -> Swift::Int {
+            var count = 1
+            for byte in input {
+                guard Self.isSemVerByte(byte), byte.bitPattern != 0x2B else { break }
+                if byte.bitPattern == 0x2E { count += 1 }
+            }
+            return count
         }
 
         static func consumeIfDot(_ input: inout ArraySlice<Byte>, offset: inout Swift::Int) -> Swift::Bool {

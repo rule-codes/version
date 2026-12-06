@@ -96,16 +96,22 @@
             return Self.string(bytes)
         }
 
+        /// The bytes at the front of `input` that satisfy `predicate`, consumed; the first byte that
+        /// does not is left in place. The run is counted first, so the array is allocated once.
         static func scan(_ input: inout Input, while predicate: (Byte) -> Swift::Bool) -> [Byte] {
+            let start = input.checkpoint
+            var count = 0
+            while let byte = input.next(), predicate(byte) {
+                count += 1
+            }
+            input.seek(to: start)
             var bytes: [Byte] = []
-            while true {
-                let mark = input.checkpoint
-                guard let byte = input.next(), predicate(byte) else {
-                    input.seek(to: mark)
-                    return bytes
-                }
+            bytes.reserveCapacity(count)
+            for _ in 0..<count {
+                guard let byte = input.next() else { break }
                 bytes.append(byte)
             }
+            return bytes
         }
 
         static func consume(_ code: Swift::UInt8, from input: inout Input) -> Swift::Bool {

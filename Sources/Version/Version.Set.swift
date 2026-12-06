@@ -75,6 +75,7 @@ extension Version.Set {
 
         case .union(let members):
             var flattened: [Self] = []
+            flattened.reserveCapacity(members.count)
             for member in members {
                 let canonical = member.normalized()
                 switch canonical {
@@ -153,8 +154,12 @@ where Underlying: Swift::CustomStringConvertible {
             return ".range(" + interval.description + ")"
 
         case .union(let members):
-            let inner = members.map(\.debugDescription).joined(separator: ", ")
-            return ".union([" + inner + "])"
+            var value = ".union(["
+            for (index, member) in members.enumerated() {
+                if index > 0 { value += ", " }
+                value += member.debugDescription
+            }
+            return value + "])"
         }
     }
 }
@@ -185,7 +190,12 @@ where Underlying: Swift::CustomStringConvertible {
                 return members[0].description
 
             default:
-                return "(" + members.map(\.description).joined(separator: " ∪ ") + ")"
+                var value = "("
+                for (index, member) in members.enumerated() {
+                    if index > 0 { value += " ∪ " }
+                    value += member.description
+                }
+                return value + ")"
             }
         }
     }

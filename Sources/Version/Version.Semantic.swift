@@ -36,15 +36,12 @@ extension Version {
 extension Version.Semantic {
     public var description: Swift::String {
         var value = "\(major.underlying).\(minor.underlying).\(patch.underlying)"
-        if !prerelease.isEmpty {
-            value +=
-                "-"
-                + prerelease.map { identifier in
-                    switch identifier {
-                    case .numeric(let number): return Swift::String(number)
-                    case .alphanumeric(let text): return text
-                    }
-                }.joined(separator: ".")
+        for (index, identifier) in prerelease.enumerated() {
+            value += index == 0 ? "-" : "."
+            switch identifier {
+            case .numeric(let number): value += Swift::String(number)
+            case .alphanumeric(let text): value += text
+            }
         }
         if !build.isEmpty {
             value += "+" + build.joined(separator: ".")
