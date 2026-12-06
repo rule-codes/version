@@ -57,7 +57,14 @@ let package = Package(
         .testTarget(
             name: "Version Tests",
             dependencies: [
-                .target(name: "Version")
+                .target(name: "Version"),
+                .product(name: "Calendar Gregorian", package: "calendar"),
+                .product(name: "Tagged", package: "tagged"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "Parser", package: "parser"),
+                .product(name: "Text", package: "text"),
+                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Serializer", package: "serializer"),
             ],
             path: "Tests/Version Tests"
         ),
