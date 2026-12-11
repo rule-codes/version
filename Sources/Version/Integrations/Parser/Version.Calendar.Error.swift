@@ -4,7 +4,7 @@
 
     extension Version.Calendar {
 
-        public enum Error: Swift::Error, Swift::Sendable, Swift::Hashable {
+        @frozen public enum Error: Swift::Error, Swift::Sendable, Swift::Hashable {
 
             case nonASCIICharacters(input: Swift::String, range: Text.Range)
 

@@ -2,7 +2,7 @@ public import Tagged
 
 extension Version.Semantic {
 
-    public enum Patch: Swift::Sendable {}
+    @frozen public enum Patch: Swift::Sendable {}
 }
 
 extension Version.Semantic.Patch {

@@ -4,7 +4,7 @@
 
     extension Version {
 
-        public enum Calendar: Swift::Sendable, Swift::Hashable, Swift::Comparable, Swift::CustomStringConvertible {
+        @frozen public enum Calendar: Swift::Sendable, Swift::Hashable, Swift::Comparable, Swift::CustomStringConvertible {
 
             case yearOnly(year: Calendar::Calendar.Gregorian.Year, modifier: Swift::String? = nil)
 
@@ -151,7 +151,6 @@
             Text.Position(_unchecked: Ordinal(offset))
         }
 
-        /// The range from `start` to `end`; callers pass `start <= end`.
         package static func range(from start: Swift::UInt, to end: Swift::UInt) -> Text.Range {
             do throws(Text.Range.Error) {
                 return try Text.Range(start: Self.position(start), end: Self.position(end))

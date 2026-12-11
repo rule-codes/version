@@ -4,7 +4,7 @@
 
     extension Version.Tools.Parser {
 
-        public enum Error: Swift::Error, Swift::Sendable, Swift::Hashable {
+        @frozen public enum Error: Swift::Error, Swift::Sendable, Swift::Hashable {
 
             case invalidToolsVersionIdentifierCount(input: Swift::String, range: Text.Range)
 

@@ -1,6 +1,6 @@
 extension Version.Range {
 
-    public enum Bound: Swift::Hashable {
+    @frozen public enum Bound: Swift::Hashable {
 
         case unbounded
 

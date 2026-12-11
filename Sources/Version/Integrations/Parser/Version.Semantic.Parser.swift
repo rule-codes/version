@@ -6,7 +6,7 @@
 
     extension Version.Semantic {
 
-        public struct Parser: Swift::Sendable {
+        @frozen public struct Parser: Swift::Sendable {
 
             @inlinable
             public init() {}
@@ -227,8 +227,6 @@
             return identifiers
         }
 
-        /// The identifier at the front of `input`: it ends at the next `.` or `+`, or where the
-        /// SemVer bytes end, so trailing input is left unconsumed as it is after the core.
         static func takeIdentifier(from input: ArraySlice<Byte>) -> (Swift::String, Swift::Int) {
             var count = 0
             while count < input.count, Self.isIdentifierByte(input[input.startIndex + count]) {
@@ -237,8 +235,6 @@
             return (Self.string(from: input, count: count), count)
         }
 
-        /// How many dot-separated identifiers lie at the front of `input`, up to the next `+` or
-        /// where the SemVer bytes end.
         static func identifierCount(in input: ArraySlice<Byte>) -> Swift::Int {
             var count = 1
             for byte in input {

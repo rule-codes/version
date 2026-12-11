@@ -3,7 +3,7 @@
     public import Serializer
 
     extension Version.Calendar {
-        public struct Serializer<Buffer: Swift::RangeReplaceableCollection>: Swift::Sendable
+        @frozen public struct Serializer<Buffer: Swift::RangeReplaceableCollection>: Swift::Sendable
         where Buffer: Swift::Sendable, Buffer.Element == Byte {
             @inlinable
             public init() {}

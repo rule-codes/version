@@ -1,6 +1,6 @@
 extension Version {
 
-    public indirect enum Set<Underlying: Swift::Hashable & Swift::Comparable>: Swift::Hashable {
+    @frozen public indirect enum Set<Underlying: Swift::Hashable & Swift::Comparable>: Swift::Hashable {
 
         case empty
 

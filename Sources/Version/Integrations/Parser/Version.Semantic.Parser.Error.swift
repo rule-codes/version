@@ -4,7 +4,7 @@
 
     extension Version.Semantic.Parser {
 
-        public enum Error: Swift::Error, Swift::Sendable, Swift::Hashable {
+        @frozen public enum Error: Swift::Error, Swift::Sendable, Swift::Hashable {
 
             case invalidVersionCoreIdentifierCount(
                 input: Swift::String,

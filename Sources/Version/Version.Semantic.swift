@@ -2,7 +2,7 @@ public import Tagged
 
 extension Version {
 
-    public struct Semantic: Swift::Sendable, Swift::Hashable, Swift::Comparable, Swift::CustomStringConvertible {
+    @frozen public struct Semantic: Swift::Sendable, Swift::Hashable, Swift::Comparable, Swift::CustomStringConvertible {
 
         public let major: Major.Value
 
@@ -10,10 +10,8 @@ extension Version {
 
         public let patch: Patch.Value
 
-        /// The pre-release identifiers after `-`, such as `rc` and `1` in `1.0.0-rc.1`.
         public let prerelease: [Identifier]
 
-        /// The build metadata identifiers after `+`, such as `001` in `1.0.0+001`.
         public let build: [Swift::String]
 
         public init(
@@ -100,7 +98,6 @@ extension Version.Semantic {
         @inlinable
         public static var parser: Version.Semantic.Parser { Version.Semantic.Parser() }
 
-        /// The version `text` spells in full, or nil: `1.0` isn't semantic.
         public init?(parsing text: Swift::String) {
             var input = Swift::ArraySlice(text.utf8.map(Byte.init(bitPattern:)))
             do throws(Version.Semantic.Parser.Error) {

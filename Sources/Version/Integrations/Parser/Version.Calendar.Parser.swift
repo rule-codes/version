@@ -12,7 +12,7 @@
 
     extension Version.Calendar {
 
-        public struct Parser<Input: Cursor.`Protocol`>
+        @frozen public struct Parser<Input: Cursor.`Protocol`>
         where Input.Element == Byte, Input.Failure == Never {
 
             @inlinable
@@ -96,8 +96,6 @@
             return Self.string(bytes)
         }
 
-        /// The bytes at the front of `input` that satisfy `predicate`, consumed; the first byte that
-        /// does not is left in place. The run is counted first, so the array is allocated once.
         static func scan(_ input: inout Input, while predicate: (Byte) -> Swift::Bool) -> [Byte] {
             let start = input.checkpoint
             var count = 0

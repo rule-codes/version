@@ -1,6 +1,6 @@
 extension Version.Semantic {
 
-    public struct Bumped: Swift::Sendable {
+    @frozen public struct Bumped: Swift::Sendable {
         @usableFromInline
         let base: Version.Semantic
 
@@ -18,7 +18,6 @@ extension Version.Semantic {
 
 extension Version.Semantic.Bumped {
 
-    /// The next major version. Bumping a major at `Swift.UInt.max` is a programmer error and traps.
     @inlinable
     public var major: Version.Semantic {
         precondition(self.base.major.underlying < Swift::UInt.max, "major is at Swift.UInt.max and cannot be bumped")
@@ -29,7 +28,6 @@ extension Version.Semantic.Bumped {
         )
     }
 
-    /// The next minor version. Bumping a minor at `Swift.UInt.max` is a programmer error and traps.
     @inlinable
     public var minor: Version.Semantic {
         precondition(self.base.minor.underlying < Swift::UInt.max, "minor is at Swift.UInt.max and cannot be bumped")
@@ -40,7 +38,6 @@ extension Version.Semantic.Bumped {
         )
     }
 
-    /// The next patch version. Bumping a patch at `Swift.UInt.max` is a programmer error and traps.
     @inlinable
     public var patch: Version.Semantic {
         precondition(self.base.patch.underlying < Swift::UInt.max, "patch is at Swift.UInt.max and cannot be bumped")

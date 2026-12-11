@@ -1,6 +1,6 @@
 extension Version.Semantic {
 
-    public enum Identifier: Swift::Sendable, Swift::Hashable, Swift::Comparable {
+    @frozen public enum Identifier: Swift::Sendable, Swift::Hashable, Swift::Comparable {
 
         case numeric(Swift::UInt)
 

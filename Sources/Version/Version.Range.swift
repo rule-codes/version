@@ -1,6 +1,6 @@
 extension Version {
 
-    public struct Range<Underlying: Swift::Hashable & Swift::Comparable>: Swift::Hashable {
+    @frozen public struct Range<Underlying: Swift::Hashable & Swift::Comparable>: Swift::Hashable {
 
         public let lower: Bound
 

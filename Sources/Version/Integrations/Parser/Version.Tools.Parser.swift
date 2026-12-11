@@ -6,7 +6,7 @@
 
     extension Version.Tools {
 
-        public struct Parser: Swift::Sendable {
+        @frozen public struct Parser: Swift::Sendable {
 
             @inlinable
             public init() {}

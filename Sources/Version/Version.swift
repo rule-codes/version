@@ -1,1 +1,1 @@
-public enum Version: Swift::Sendable {}
+@frozen public enum Version: Swift::Sendable {}
