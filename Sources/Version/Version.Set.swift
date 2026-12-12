@@ -1,6 +1,6 @@
 extension Version {
 
-    @frozen public indirect enum Set<Underlying: Swift::Hashable & Swift::Comparable>: Swift::Hashable {
+    @frozen public enum Set<Underlying: Swift::Hashable & Swift::Comparable>: Swift::Hashable {
 
         case empty
 
@@ -102,7 +102,37 @@ extension Version.Set {
 
     @inlinable
     public func union(_ other: Self) -> Self {
-        Self.union([self, other]).normalized()
+        let lhs = normalized()
+        let rhs = other.normalized()
+        switch (lhs, rhs) {
+        case (.any, _), (_, .any):
+            return .any
+
+        case (.empty, let value), (let value, .empty):
+            return value
+
+        default:
+            var members: [Self] = []
+            members.reserveCapacity(lhs.memberCount + rhs.memberCount)
+            lhs.appendMembers(to: &members)
+            rhs.appendMembers(to: &members)
+            return .union(members)
+        }
+    }
+
+    @usableFromInline
+    var memberCount: Swift::Int {
+        guard case .union(let members) = self else { return 1 }
+        return members.count
+    }
+
+    @usableFromInline
+    func appendMembers(to members: inout [Self]) {
+        guard case .union(let nested) = self else {
+            members.append(self)
+            return
+        }
+        members.append(contentsOf: nested)
     }
 
     @inlinable
