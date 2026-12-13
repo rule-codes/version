@@ -9,7 +9,9 @@
         @Test
         func `Calendar init parsing an invalid text by hand`() {
             Self.record("Version.Calendar.init(parsing:)", expected: 6) {
-                Benchmark.consume(try? Version.Calendar(parsing: Self.invalid))
+                do {
+                    Benchmark.consume(try Version.Calendar(parsing: Self.invalid))
+                } catch {}
             }
         }
 
