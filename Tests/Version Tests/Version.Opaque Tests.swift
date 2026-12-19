@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import Version
 
@@ -13,5 +14,12 @@ import Version
     func `Equal text is equal`() {
         #expect(Version.Opaque("v2") == Version.Opaque("v2"))
         #expect(Version.Opaque("v2") != Version.Opaque("v3"))
+    }
+
+    @Test
+    func `Codes as its text`() throws {
+        let data = try JSONEncoder().encode(Version.Opaque("v2"))
+        #expect(String(decoding: data, as: UTF8.self) == "\"v2\"")
+        #expect(try JSONDecoder().decode(Version.Opaque.self, from: data) == Version.Opaque("v2"))
     }
 }
