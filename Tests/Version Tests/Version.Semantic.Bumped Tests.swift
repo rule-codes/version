@@ -48,7 +48,7 @@ extension `Version.Semantic.Bumped Tests` {
         }
 
         #if os(macOS) || os(Linux) || os(Windows)
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `Bumping a component at UInt.max traps`() async {
                 await #expect(processExitsWith: .failure) {
                     _ = Version.Semantic(major: .init(.max), minor: 0, patch: 0).bumped.major
