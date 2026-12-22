@@ -80,7 +80,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Version Carrier"),
                 .target(name: "Version"),
-                .product(name: "Carrier", package: "carrier"),
+                .product(name: "Carrier", package: "carrier", condition: .when(traits: ["Carrier"])),
             ]
         ),
     ],
