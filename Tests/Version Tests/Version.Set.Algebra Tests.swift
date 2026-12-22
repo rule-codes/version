@@ -104,5 +104,15 @@ extension `Version.Set.Algebra Tests` {
             #expect(any.intersection(unnormalized) == .exact(v))
             #expect(unnormalized.intersection(.any) == .exact(v))
         }
+
+        @Test
+        func `Intersecting a union with a range keeps what each member shares with it, on either side`() {
+            func at(_ major: UInt) -> Version.Semantic { Version.Semantic(major: .init(major), minor: 0, patch: 0) }
+            let union: Version.Set<Version.Semantic> = .union([.exact(at(1)), .range(Version.Range(at(3)..<at(6))), .exact(at(9))])
+            let range: Version.Set<Version.Semantic> = .range(Version.Range(at(1)..<at(5)))
+            let shared: Version.Set<Version.Semantic> = .union([.exact(at(1)), .range(Version.Range(at(3)..<at(5)))])
+            #expect(union.intersection(range) == shared)
+            #expect(range.intersection(union) == shared)
+        }
     }
 }

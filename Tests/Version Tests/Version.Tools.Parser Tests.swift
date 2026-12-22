@@ -1,9 +1,11 @@
 #if Parser && Serializer
     import Version
     import Byte
+    import Ordinal
     import Serializer
     import Tagged
     import Testing
+    import Text
 
     enum `Version.Tools.Parser Tests` {}
 
@@ -38,6 +40,34 @@
                 let version = try Version.Tools.parser.parse(&input)
                 #expect(version.major.underlying == 6)
                 #expect(version.minor.underlying == 4)
+            }
+
+            @Test(
+                arguments: [
+                    ("6", "6", 1, 1),
+                    ("6.", "6.", 2, 2),
+                    ("6.04", "6.04", 2, 4),
+                    ("6.4.x", "6.4.", 4, 4),
+                    ("\(UInt.max)0.4", "\(UInt.max)0.4", 0, UInt("\(UInt.max)0".utf8.count)),
+                ] as [(String, String, UInt, UInt)]
+            )
+            func `A refused tools version reports the text it read and where it went wrong`(_ text: String, _ read: String, _ start: UInt, _ end: UInt) {
+                var input = Swift::ArraySlice([Byte](utf8: text))
+                do {
+                    _ = try Version.Tools.parser.parse(&input)
+                    Issue.record("expected throw")
+                } catch let error {
+                    #expect(error.input == read)
+                    #expect(error.range.start.underlying.rawValue == start)
+                    #expect(error.range.end.underlying.rawValue == end)
+                }
+            }
+
+            @Test
+            func `Parsing a string takes the whole string or nothing`() {
+                #expect(Version.Tools(parsing: "6.4.1") == Version.Tools(major: 6, minor: 4, patch: 1))
+                #expect(Version.Tools(parsing: "6.4 ") == nil)
+                #expect(Version.Tools(parsing: "6") == nil)
             }
         }
     }

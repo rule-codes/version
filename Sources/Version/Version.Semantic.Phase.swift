@@ -1,6 +1,6 @@
 extension Version.Semantic {
 
-    @frozen public enum Phase: Swift::Sendable, Swift::Hashable {
+    @frozen public enum Phase: Swift::Hashable {
 
         case initial
 

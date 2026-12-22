@@ -1,6 +1,6 @@
 extension Version.Semantic {
 
-    @frozen public struct Bumped: Swift::Sendable {
+    @frozen public struct Bumped {
         @usableFromInline
         let base: Version.Semantic
 
@@ -20,8 +20,7 @@ extension Version.Semantic.Bumped {
 
     @inlinable
     public var major: Version.Semantic {
-        precondition(self.base.major.underlying < Swift::UInt.max, "major is at Swift.UInt.max and cannot be bumped")
-        return Version.Semantic(
+        Version.Semantic(
             major: .init(self.base.major.underlying + 1),
             minor: 0,
             patch: 0
@@ -30,8 +29,7 @@ extension Version.Semantic.Bumped {
 
     @inlinable
     public var minor: Version.Semantic {
-        precondition(self.base.minor.underlying < Swift::UInt.max, "minor is at Swift.UInt.max and cannot be bumped")
-        return Version.Semantic(
+        Version.Semantic(
             major: self.base.major,
             minor: .init(self.base.minor.underlying + 1),
             patch: 0
@@ -40,11 +38,13 @@ extension Version.Semantic.Bumped {
 
     @inlinable
     public var patch: Version.Semantic {
-        precondition(self.base.patch.underlying < Swift::UInt.max, "patch is at Swift.UInt.max and cannot be bumped")
-        return Version.Semantic(
+        Version.Semantic(
             major: self.base.major,
             minor: self.base.minor,
             patch: .init(self.base.patch.underlying + 1)
         )
     }
 }
+
+extension Version.Semantic.Bumped: Swift.Equatable {}
+extension Version.Semantic.Bumped: Swift.Hashable {}

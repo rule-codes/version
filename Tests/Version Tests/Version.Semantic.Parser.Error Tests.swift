@@ -64,6 +64,19 @@
                     #expect(error.range.end.underlying.rawValue == 6)
                 }
             }
+
+            @Test(arguments: [
+                ("1.2", "1.2"), ("01.0.0", "01.0.0"), ("1.0.0- x", "1.0.0-"), ("1.0.0-01", "1.0.0-01"), ("1.0.0+", "1.0.0+"),
+            ])
+            func `A refused version reports the text it read, up to the first byte no version has`(_ text: String, _ read: String) {
+                var input = Swift::ArraySlice([Byte](utf8: text))
+                do {
+                    _ = try Version.Semantic.Parser().parse(&input)
+                    Issue.record("expected throw")
+                } catch let error {
+                    #expect(error.input == read)
+                }
+            }
         }
     }
 #endif

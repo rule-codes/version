@@ -263,7 +263,7 @@
                     end: Text.Position(_unchecked: Ordinal(Swift::UInt(end)))
                 )
             } catch {
-                preconditionFailure("error range end precedes its start: \(error)")
+                preconditionFailure()
             }
         }
 

@@ -140,7 +140,7 @@
                     range: Self.range(from: Swift::UInt(offset), to: Swift::UInt(offset) + 1)
                 )
             }
-            var input = [Byte](utf8: calverString)[...]
+            var input = Swift::ArraySlice([Byte](utf8: calverString))
             self = try Version.Calendar.Parser().parse(&input)
             if !input.isEmpty {
                 let remaining = Swift::UInt(input.count)
@@ -163,7 +163,7 @@
             do throws(Text.Range.Error) {
                 return try Text.Range(start: Self.position(start), end: Self.position(end))
             } catch {
-                preconditionFailure("error range end precedes its start: \(error)")
+                preconditionFailure()
             }
         }
     }

@@ -134,7 +134,7 @@
             let mark = input.checkpoint
             let digits = Self.scan(&input) { ASCII.Classification.isDigit($0.bitPattern) }
             let end = start + Swift::UInt(digits.count)
-            var slice = digits[...]
+            var slice = Swift::ArraySlice(digits)
             do throws(ASCII.Decimal.Error) {
                 let value = try ASCII.Decimal.Parser<ArraySlice<Byte>, Swift::UInt>().parse(&slice)
                 offset = end

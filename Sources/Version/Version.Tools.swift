@@ -2,7 +2,7 @@ public import Tagged
 
 extension Version {
 
-    @frozen public struct Tools: Swift::Sendable, Swift::Hashable, Swift::Comparable, Swift::CustomStringConvertible {
+    @frozen public struct Tools: Swift::Hashable, Swift::Comparable, Swift::CustomStringConvertible {
 
         public let major: Major.Value
 

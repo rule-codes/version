@@ -1,6 +1,6 @@
 extension Version {
 
-    @frozen public struct Opaque: Swift::Sendable, Swift::Hashable {
+    @frozen public struct Opaque: Swift::Hashable {
 
         public let value: Swift::String
 

@@ -1,7 +1,10 @@
 #if Parser && Calendar
+    import Byte
+    import Ordinal
     import Version
     import Tagged
     import Testing
+    import Text
     import Calendar_Gregorian
 
     extension Version.Calendar {
@@ -177,6 +180,37 @@
             #expect(month.rawValue == 9)
             #expect(micro.underlying == UInt.max)
             #expect(value.description == input)
+        }
+    }
+
+    extension Version.Calendar.`Calendar version`.`Rejection` {
+        @Test(
+            arguments: [
+                ("2026.é", "2026.é", 5, 6),
+                ("abc", "abc", 0, 0),
+                ("2026.13.01", "2026.13.01", 5, 7),
+                ("2026.05-", "2026.05-", 8, 8),
+                ("2026.05.13.99", "2026.05.13.99", 10, 13),
+            ] as [(String, String, UInt, UInt)]
+        )
+        func `A refused calendar version reports the text it read and where it went wrong`(_ text: String, _ read: String, _ start: UInt, _ end: UInt) {
+            do {
+                _ = try Version.Calendar(parsing: text)
+                Issue.record("expected throw")
+            } catch let error {
+                #expect(error.input == read)
+                #expect(error.range.start.underlying.rawValue == start)
+                #expect(error.range.end.underlying.rawValue == end)
+            }
+        }
+    }
+
+    extension Version.Calendar.`Calendar version`.`Construction` {
+        @Test func `A modifier may hold a dash, and the parser leaves what follows the version`() throws(Version.Calendar.Error) {
+            var input = Swift::ArraySlice([Byte](utf8: "2026.05-rc-1 next"))
+            let version = try Version.Calendar.parser.parse(&input)
+            #expect(version.description == "2026.05-rc-1")
+            #expect(input.map(\.bitPattern) == Array(" next".utf8))
         }
     }
 #endif

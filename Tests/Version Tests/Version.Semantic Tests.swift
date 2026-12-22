@@ -44,5 +44,25 @@ extension `Version.Semantic Tests` {
             let release = Version.Semantic(major: 1, minor: 0, patch: 0)
             #expect(prerelease < release)
         }
+
+        @Test
+        func `Prerelease precedence follows the order SemVer 2.0.0 section 11 gives`() {
+            let ordered: [[Version.Semantic.Identifier]] = [
+                [.alphanumeric("alpha")],
+                [.alphanumeric("alpha"), .numeric(1)],
+                [.alphanumeric("alpha"), .alphanumeric("beta")],
+                [.alphanumeric("beta")],
+                [.alphanumeric("beta"), .numeric(2)],
+                [.alphanumeric("beta"), .numeric(11)],
+                [.alphanumeric("rc"), .numeric(1)],
+                [],
+            ]
+            let versions = ordered.map { Version.Semantic(major: 1, minor: 0, patch: 0, prerelease: $0) }
+            for (left, lhs) in versions.enumerated() {
+                for (right, rhs) in versions.enumerated() {
+                    #expect((lhs < rhs) == (left < right))
+                }
+            }
+        }
     }
 }
