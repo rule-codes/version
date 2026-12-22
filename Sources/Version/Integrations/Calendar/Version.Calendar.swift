@@ -83,35 +83,43 @@
     extension Version.Calendar: Swift::CustomDebugStringConvertible {
 
         public var debugDescription: Swift::String {
+            var text = ""
             switch self {
             case .yearOnly(let year, let modifier):
-                return ".yearOnly(year: " + Self.format(Swift::Int(year))
-                    + ", modifier: " + Self.format(modifier) + ")"
+                text.reserveCapacity(Self.capacity(modifier))
+                text += ".yearOnly(year: "
+                text += Swift::String(Swift::Int(year))
+                Self.append(modifier, to: &text)
 
             case .yearMonth(let year, let month, let modifier):
-                return ".yearMonth(year: " + Self.format(Swift::Int(year))
-                    + ", month: " + Self.format(Swift::Int(month))
-                    + ", modifier: " + Self.format(modifier) + ")"
+                text.reserveCapacity(Self.capacity(modifier))
+                text += ".yearMonth(year: "
+                text += Swift::String(Swift::Int(year))
+                text += ", month: "
+                text += Swift::String(Swift::Int(month))
+                Self.append(modifier, to: &text)
 
             case .full(let year, let month, let micro, let modifier):
-                return ".full(year: " + Self.format(Swift::Int(year))
-                    + ", month: " + Self.format(Swift::Int(month))
-                    + ", micro: " + Swift::String(micro.underlying)
-                    + ", modifier: " + Self.format(modifier) + ")"
+                text.reserveCapacity(Self.capacity(modifier))
+                text += ".full(year: "
+                text += Swift::String(Swift::Int(year))
+                text += ", month: "
+                text += Swift::String(Swift::Int(month))
+                text += ", micro: "
+                text += Swift::String(micro.underlying)
+                Self.append(modifier, to: &text)
             }
+            return text
         }
 
-        @usableFromInline
-        static func format(_ value: Swift::Int) -> Swift::String {
-            Swift::String(value)
+        static func capacity(_ modifier: Swift::String?) -> Swift::Int {
+            96 + (modifier?.utf8.count ?? 0)
         }
 
-        @usableFromInline
-        static func format(_ modifier: Swift::String?) -> Swift::String {
-            switch modifier {
-            case .none: return "nil"
-            case .some(let value): return Swift::String(reflecting: value)
-            }
+        static func append(_ modifier: Swift::String?, to text: inout Swift::String) {
+            text += ", modifier: "
+            text += modifier?.debugDescription ?? "nil"
+            text += ")"
         }
     }
 #endif
