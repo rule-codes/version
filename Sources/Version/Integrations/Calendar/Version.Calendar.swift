@@ -4,7 +4,7 @@
 
     extension Version {
 
-        @frozen public enum Calendar: Swift::Sendable, Swift::Hashable, Swift::Comparable, Swift::CustomStringConvertible {
+        @frozen public enum Calendar: Swift::Hashable, Swift::Comparable, Swift::CustomStringConvertible {
 
             case yearOnly(year: Calendar::Calendar.Gregorian.Year, modifier: Swift::String? = nil)
 

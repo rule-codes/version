@@ -6,7 +6,7 @@
 
     extension Version.Tools {
 
-        @frozen public struct Parser: Swift::Sendable {
+        @frozen public struct Parser {
 
             @inlinable
             public init() {}
@@ -135,4 +135,7 @@
             (0x30...0x39).contains(byte.bitPattern)
         }
     }
+
+    extension Version.Tools.Parser: Swift.Equatable {}
+    extension Version.Tools.Parser: Swift.Hashable {}
 #endif
