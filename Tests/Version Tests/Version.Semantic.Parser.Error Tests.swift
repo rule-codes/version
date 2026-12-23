@@ -33,16 +33,12 @@
             }
 
             @Test
-            func `Overflowing numeric prerelease reports its byte range`() {
+            func `A numeric prerelease beyond the greatest unsigned integer is read`() throws {
                 let digits = "\(UInt.max)0"
                 var input = [Byte](utf8: "1.0.0-" + digits)[...]
-                do {
-                    _ = try Version.Semantic.Parser().parse(&input)
-                    Issue.record("expected throw")
-                } catch let error {
-                    #expect(error.range.start.underlying.rawValue == 6)
-                    #expect(error.range.end.underlying.rawValue == UInt(6 + digits.utf8.count))
-                }
+                let value = try Version.Semantic.Parser().parse(&input)
+                #expect(value.prerelease.map { "\($0)" } == ["numeric(\(digits))"])
+                #expect(input.isEmpty)
             }
 
             @Test

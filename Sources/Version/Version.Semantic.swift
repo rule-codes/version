@@ -37,7 +37,7 @@ extension Version.Semantic {
         for (index, identifier) in prerelease.enumerated() {
             value += index == 0 ? "-" : "."
             switch identifier {
-            case .numeric(let number): value += Swift::String(number)
+            case .numeric(let number): value += number.description
             case .alphanumeric(let text): value += text
             }
         }

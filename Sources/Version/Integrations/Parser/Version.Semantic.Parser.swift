@@ -102,7 +102,7 @@
                 let (scaled, multipliedOverflow) = value.multipliedReportingOverflow(by: 10)
                 let (next, addedOverflow) = scaled.addingReportingOverflow(digit)
                 guard !multipliedOverflow, !addedOverflow else {
-                    throw .invalidVersionCoreIdentifier(
+                    throw .overflowingVersionCoreIdentifier(
                         input: originalString,
                         identifier: identifier,
                         range: Self.range(from: startOffset, to: startOffset + count)
@@ -170,21 +170,14 @@
                 }
                 let allDigits = (0..<count).allSatisfy { Self.isDigit(input[input.startIndex + $0]) }
                 if allDigits {
-                    if input[input.startIndex + 0].bitPattern == 0x30, count > 1 {
+                    guard let number = Version.Semantic.Identifier.Number(text) else {
                         throw .leadingZeroInNumericPreReleaseIdentifier(
                             input: originalString,
                             identifier: text,
                             range: range
                         )
                     }
-                    guard let value = Swift::UInt(text) else {
-                        throw .invalidPreReleaseIdentifierCharacters(
-                            input: originalString,
-                            identifier: text,
-                            range: range
-                        )
-                    }
-                    identifiers.append(.numeric(value))
+                    identifiers.append(.numeric(number))
                 } else {
                     identifiers.append(.alphanumeric(text))
                 }

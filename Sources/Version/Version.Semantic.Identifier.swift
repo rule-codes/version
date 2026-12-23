@@ -2,7 +2,7 @@ extension Version.Semantic {
 
     @frozen public enum Identifier: Swift::Hashable, Swift::Comparable {
 
-        case numeric(Swift::UInt)
+        case numeric(Number)
 
         case alphanumeric(Swift::String)
     }

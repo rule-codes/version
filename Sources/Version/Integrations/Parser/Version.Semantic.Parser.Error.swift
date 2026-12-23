@@ -18,6 +18,12 @@
                 range: Text.Range
             )
 
+            case overflowingVersionCoreIdentifier(
+                input: Swift::String,
+                identifier: Swift::String,
+                range: Text.Range
+            )
+
             case emptyPreReleaseIdentifier(input: Swift::String, range: Text.Range)
 
             case invalidPreReleaseIdentifierCharacters(
@@ -49,6 +55,7 @@
             switch self {
             case .invalidVersionCoreIdentifierCount(_, _, let range): return range
             case .invalidVersionCoreIdentifier(_, _, let range): return range
+            case .overflowingVersionCoreIdentifier(_, _, let range): return range
             case .emptyPreReleaseIdentifier(_, let range): return range
             case .invalidPreReleaseIdentifierCharacters(_, _, let range): return range
             case .leadingZeroInNumericPreReleaseIdentifier(_, _, let range): return range
@@ -62,6 +69,7 @@
             switch self {
             case .invalidVersionCoreIdentifierCount(let input, _, _): return input
             case .invalidVersionCoreIdentifier(let input, _, _): return input
+            case .overflowingVersionCoreIdentifier(let input, _, _): return input
             case .emptyPreReleaseIdentifier(let input, _): return input
             case .invalidPreReleaseIdentifierCharacters(let input, _, _): return input
             case .leadingZeroInNumericPreReleaseIdentifier(let input, _, _): return input

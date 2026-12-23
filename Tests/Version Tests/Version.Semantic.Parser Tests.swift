@@ -95,6 +95,11 @@
                 _ = try Version.Semantic.Parser().parse(&input)
                 Issue.record("Expected overflow rejection")
             } catch {
+                guard case .overflowingVersionCoreIdentifier(_, let identifier, _) = error else {
+                    Issue.record("Expected the overflow case, got \(error)")
+                    return
+                }
+                #expect(identifier == digits)
                 #expect(error.range.start.underlying.rawValue == 0)
                 #expect(error.range.end.underlying.rawValue == UInt(digits.utf8.count))
             }
