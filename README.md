@@ -55,6 +55,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Version.Semantic` (struct)
 - `Version.Semantic.Bumped` (struct)
 - `Version.Semantic.Identifier` (enum)
+- `Version.Semantic.Identifier.Number` (struct)
 - `Version.Semantic.Major` (enum)
 - `Version.Semantic.Major.Value` (typealias)
 - `Version.Semantic.Minor` (enum)
