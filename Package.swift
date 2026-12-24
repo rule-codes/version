@@ -35,6 +35,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/text", branch: "main"),
         .package(url: "https://github.com/rule-codes/serializer", branch: "main"),
         .package(url: "https://github.com/rule-codes/carrier", branch: "main"),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
     ],
     targets: [
         .target(
@@ -51,6 +52,7 @@ let package = Package(
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Text", package: "text"),
                 .product(name: "Serializer", package: "serializer"),
+                .product(name: "Product Macro", package: "product"),
             ],
             path: "Sources/Version"
         ),

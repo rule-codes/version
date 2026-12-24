@@ -1,7 +1,9 @@
+import Product_Macro
 public import Tagged
 
 extension Version {
 
+    @Memberwise
     @frozen public struct Semantic: Swift::Hashable, Swift::Comparable, Swift::CustomStringConvertible {
 
         public let major: Major.Value
@@ -10,24 +12,11 @@ extension Version {
 
         public let patch: Patch.Value
 
+        @Default([])
         public let prerelease: [Identifier]
 
+        @Default([])
         public let build: [Swift::String]
-
-        public init(
-            major: Major.Value,
-            minor: Minor.Value,
-            patch: Patch.Value,
-            prerelease: [Identifier] = [],
-            build: [Swift::String] = []
-        ) {
-            self.major = major
-            self.minor = minor
-            self.patch = patch
-            self.prerelease = prerelease
-            self.build = build
-        }
-
     }
 }
 
