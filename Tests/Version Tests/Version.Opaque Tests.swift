@@ -22,4 +22,10 @@ import Version
         #expect(String(decoding: data, as: UTF8.self) == "\"v2\"")
         #expect(try JSONDecoder().decode(Version.Opaque.self, from: data) == Version.Opaque("v2"))
     }
+
+    @Test
+    func `A string literal is its text`() {
+        let version: Version.Opaque = "6.4-dev"
+        #expect(version == Version.Opaque("6.4-dev"))
+    }
 }
