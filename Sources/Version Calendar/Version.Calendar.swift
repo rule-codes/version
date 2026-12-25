@@ -1,6 +1,7 @@
 #if Calendar
     public import Tagged
     public import Calendar_Gregorian
+    public import Version
 
     extension Version {
 

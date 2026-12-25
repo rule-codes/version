@@ -1,6 +1,6 @@
 #if Calendar
     import Testing
-    import Version
+    import Version_Calendar
 
     extension Version.Calendar {
         @Suite struct Description {

@@ -10,6 +10,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `.package(url: "https://github.com/rule-codes/version", branch: "main")`
 - `.product(name: "Version", package: "version")`
+- `.product(name: "Version Calendar", package: "version")`, which needs `traits: ["Calendar"]` on the `.package` line
 - `.product(name: "Version Carrier", package: "version")`, which needs `traits: ["Carrier"]` on the `.package` line
 
 SwiftPM knows a package by the last part of its address, so an app that takes this package, directly or through another, and also wants mxcl/version must take mxcl/version as a copy or fork under another name and give its `Version` module an alias with `moduleAliases`.
@@ -33,6 +34,7 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 ## Products
 
 - `Version` (library)
+- `Version Calendar` (library)
 - `Version Carrier` (library)
 
 ## Traits
@@ -56,17 +58,6 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 ### Version
 
 - `Version` (enum)
-- `Version.Calendar` (enum)
-- `Version.Calendar.Error` (enum)
-- `Version.Calendar.Micro` (enum)
-- `Version.Calendar.Micro.Value` (typealias)
-- `Version.Calendar.Parser` (struct)
-- `Version.Calendar.Parser.Body` (typealias)
-- `Version.Calendar.Parser.Failure` (typealias)
-- `Version.Calendar.Parser.Output` (typealias)
-- `Version.Calendar.Serializer` (struct)
-- `Version.Calendar.Serializer.Failure` (typealias)
-- `Version.Calendar.Serializer.Output` (typealias)
 - `Version.Opaque` (struct)
 - `Version.Range` (struct)
 - `Version.Range.Bound` (enum)
@@ -103,6 +94,20 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 - `Version.Tools.Serializer` (struct)
 - `Version.Tools.Serializer.Failure` (typealias)
 - `Version.Tools.Serializer.Output` (typealias)
+
+### Version_Calendar
+
+- `Version.Calendar` (enum)
+- `Version.Calendar.Error` (enum)
+- `Version.Calendar.Micro` (enum)
+- `Version.Calendar.Micro.Value` (typealias)
+- `Version.Calendar.Parser` (struct)
+- `Version.Calendar.Parser.Body` (typealias)
+- `Version.Calendar.Parser.Failure` (typealias)
+- `Version.Calendar.Parser.Output` (typealias)
+- `Version.Calendar.Serializer` (struct)
+- `Version.Calendar.Serializer.Failure` (typealias)
+- `Version.Calendar.Serializer.Output` (typealias)
 
 ### Version_Carrier
 

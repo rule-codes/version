@@ -1,7 +1,7 @@
 #if Calendar
     import Testing
     import Calendar_Gregorian
-    import Version
+    import Version_Calendar
 
     @Suite struct `Version.Calendar Tests` {
         @Test

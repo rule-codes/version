@@ -2,6 +2,7 @@
     import Benchmark
     import Testing
     import Version
+    import Version_Calendar
 
     extension Allocations {
         static let invalid = "a"

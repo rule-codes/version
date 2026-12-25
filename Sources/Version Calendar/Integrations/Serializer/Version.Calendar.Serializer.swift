@@ -1,6 +1,7 @@
 #if Serializer && Calendar
     public import Byte
     public import Serializer
+    public import Version
 
     extension Version.Calendar {
         @frozen public struct Serializer<Buffer: Swift::RangeReplaceableCollection>: Swift::Sendable

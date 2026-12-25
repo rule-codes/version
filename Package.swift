@@ -13,6 +13,7 @@ let package = Package(
     ],
     products: [
         .library(name: "Version", targets: ["Version"]),
+        .library(name: "Version Calendar", targets: ["Version Calendar"]),
         .library(name: "Version Carrier", targets: ["Version Carrier"]),
     ],
     traits: [
@@ -41,7 +42,6 @@ let package = Package(
         .target(
             name: "Version",
             dependencies: [
-                .product(name: "Calendar Gregorian", package: "calendar"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Parser", package: "parser"),
@@ -60,7 +60,6 @@ let package = Package(
             name: "Version Tests",
             dependencies: [
                 .target(name: "Version"),
-                .product(name: "Calendar Gregorian", package: "calendar"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Parser", package: "parser"),
@@ -71,9 +70,40 @@ let package = Package(
             path: "Tests/Version Tests"
         ),
         .target(
+            name: "Version Calendar",
+            dependencies: [
+                .target(name: "Version"),
+                .product(name: "Calendar Gregorian", package: "calendar", condition: .when(traits: ["Calendar"])),
+                .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Calendar"])),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["Calendar"])),
+                .product(name: "Parser", package: "parser", condition: .when(traits: ["Calendar"])),
+                .product(name: "ASCII", package: "ascii", condition: .when(traits: ["Calendar"])),
+                .product(name: "Checkpoint", package: "checkpoint", condition: .when(traits: ["Calendar"])),
+                .product(name: "Cursor", package: "cursor", condition: .when(traits: ["Calendar"])),
+                .product(name: "Iterator", package: "iterator", condition: .when(traits: ["Calendar"])),
+                .product(name: "Ordinal", package: "ordinal", condition: .when(traits: ["Calendar"])),
+                .product(name: "Text", package: "text", condition: .when(traits: ["Calendar"])),
+                .product(name: "Serializer", package: "serializer", condition: .when(traits: ["Calendar"])),
+            ]
+        ),
+        .testTarget(
+            name: "Version Calendar Tests",
+            dependencies: [
+                .target(name: "Version Calendar"),
+                .target(name: "Version"),
+                .product(name: "Calendar Gregorian", package: "calendar", condition: .when(traits: ["Calendar"])),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "Parser", package: "parser"),
+                .product(name: "Text", package: "text"),
+                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Serializer", package: "serializer"),
+            ]
+        ),
+        .target(
             name: "Version Carrier",
             dependencies: [
                 .target(name: "Version"),
+                .target(name: "Version Calendar", condition: .when(traits: ["Calendar"])),
                 .product(name: "Carrier", package: "carrier", condition: .when(traits: ["Carrier"])),
             ]
         ),

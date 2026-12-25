@@ -1,7 +1,7 @@
 #if Parser && Calendar
     import Foundation
     import Testing
-    import Version
+    import Version_Calendar
 
     extension Version.Calendar {
         @Suite struct `Explicit wire strings` {}

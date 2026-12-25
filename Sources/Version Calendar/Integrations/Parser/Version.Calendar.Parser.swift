@@ -6,6 +6,7 @@
     public import Cursor
     public import Iterator
     public import Parser
+    public import Version
     internal import Tagged
     import Text
     internal import Calendar_Gregorian

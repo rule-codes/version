@@ -1,4 +1,4 @@
-#if Serializer && Calendar
+#if Serializer
     import Byte
     import Version
     import Serializer
@@ -33,20 +33,6 @@
     }
 
     extension `Version.Serializer Tests`.`Version Serializer Tests` {
-        @Test func `calendar serializer appends canonical UTF 8 without replacing prefix`() throws {
-            let value = Version.Calendar.full(
-                year: -1,
-                month: try Calendar::Calendar.Gregorian.Month(9),
-                micro: .init(UInt.max),
-                modifier: "rélease"
-            )
-            var bytes = [Byte(bitPattern: 0x7C)]
-            Version.Calendar.Serializer().serialize(value, into: &bytes)
-            #expect(bytes.map(\.bitPattern) == Array("|-1.09.\(UInt.max)-rélease".utf8))
-            Version.Calendar.Serializer().serialize(.yearOnly(year: 2026), into: &bytes)
-            #expect(bytes.map(\.bitPattern) == Array("|-1.09.\(UInt.max)-rélease2026".utf8))
-        }
-
         @Test func `tools serializer distinguishes omitted and explicit zero patch`() {
             var bytes: [Byte] = []
             Version.Tools.Serializer().serialize(.init(major: 6, minor: 4, patch: 0), into: &bytes)

@@ -1,6 +1,7 @@
 #if Parser && Calendar
 
     public import Text
+    public import Version
 
     extension Version.Calendar {
 
