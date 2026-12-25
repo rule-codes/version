@@ -1,6 +1,6 @@
 extension Version.Semantic.Identifier {
 
-    @frozen public struct Number: Swift::Hashable, Swift::Comparable, Swift::LosslessStringConvertible, Swift::Sendable {
+    @frozen public struct Number: Swift::Hashable, Swift::Comparable, Swift::LosslessStringConvertible {
 
         public let description: Swift::String
 
