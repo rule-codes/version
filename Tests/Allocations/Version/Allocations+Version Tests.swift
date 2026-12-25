@@ -5,6 +5,8 @@
 
     extension Allocations {
         static let invalid = "a"
+        static let release = "1.2.3"
+        static let prerelease = "1.2.3-alpha.1"
 
         @Test
         func `Calendar init parsing an invalid text by hand`() {
@@ -19,6 +21,20 @@
         func `Semantic init parsing an invalid text by hand`() {
             Self.record("Version.Semantic.init(parsing:)", expected: 3) {
                 Benchmark.consume(Version.Semantic(parsing: Self.invalid))
+            }
+        }
+
+        @Test
+        func `Semantic init parsing a release version by hand`() {
+            Self.record("Version.Semantic.init(parsing:)", expected: 5) {
+                Benchmark.consume(Version.Semantic(parsing: Self.release))
+            }
+        }
+
+        @Test
+        func `Semantic init parsing a prerelease version by hand`() {
+            Self.record("Version.Semantic.init(parsing:)", expected: 8) {
+                Benchmark.consume(Version.Semantic(parsing: Self.prerelease))
             }
         }
 
