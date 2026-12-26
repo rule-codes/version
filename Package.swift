@@ -93,6 +93,7 @@ let package = Package(
                 .target(name: "Version"),
                 .product(name: "Calendar Gregorian", package: "calendar", condition: .when(traits: ["Calendar"])),
                 .product(name: "Byte", package: "byte"),
+                .product(name: "Tagged", package: "tagged"),
                 .product(name: "Parser", package: "parser"),
                 .product(name: "Text", package: "text"),
                 .product(name: "Ordinal", package: "ordinal"),
