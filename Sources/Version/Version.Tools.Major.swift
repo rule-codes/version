@@ -2,7 +2,7 @@ public import Tagged
 
 extension Version.Tools {
 
-    @frozen public enum Major: Swift::Sendable {}
+    public enum Major: Swift::Sendable {}
 }
 
 extension Version.Tools.Major {

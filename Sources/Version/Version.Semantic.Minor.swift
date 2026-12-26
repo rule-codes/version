@@ -2,7 +2,7 @@ public import Tagged
 
 extension Version.Semantic {
 
-    @frozen public enum Minor: Swift::Sendable {}
+    public enum Minor: Swift::Sendable {}
 }
 
 extension Version.Semantic.Minor {

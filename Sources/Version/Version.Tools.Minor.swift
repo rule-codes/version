@@ -2,7 +2,7 @@ public import Tagged
 
 extension Version.Tools {
 
-    @frozen public enum Minor: Swift::Sendable {}
+    public enum Minor: Swift::Sendable {}
 }
 
 extension Version.Tools.Minor {

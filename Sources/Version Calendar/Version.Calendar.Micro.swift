@@ -3,7 +3,7 @@
 
     extension Version.Calendar {
 
-        @frozen public enum Micro: Swift::Sendable {}
+        public enum Micro: Swift::Sendable {}
     }
 #endif
 

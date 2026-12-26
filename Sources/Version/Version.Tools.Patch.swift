@@ -2,7 +2,7 @@ public import Tagged
 
 extension Version.Tools {
 
-    @frozen public enum Patch: Swift::Sendable {}
+    public enum Patch: Swift::Sendable {}
 }
 
 extension Version.Tools.Patch {
