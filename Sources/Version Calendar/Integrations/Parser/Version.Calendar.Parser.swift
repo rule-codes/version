@@ -123,7 +123,7 @@
         }
 
         static func string(_ bytes: [Byte]) -> Swift::String {
-            Swift::String(decoding: bytes.map(\.bitPattern), as: Swift::UTF8.self)
+            Swift::String(decoding: bytes, as: Swift::UTF8.self)
         }
 
         static func take(

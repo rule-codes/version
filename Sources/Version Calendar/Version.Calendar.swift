@@ -139,7 +139,7 @@
             if !input.isEmpty {
                 throw .invalidCalendarIdentifier(
                     input: calverString,
-                    identifier: Swift::String(decoding: input.map(\.bitPattern), as: Swift::UTF8.self),
+                    identifier: Swift::String(decoding: input, as: Swift::UTF8.self),
                     range: Version.range(
                         between: Swift::UInt(bytes.dropLast(input.count).count),
                         and: Swift::UInt(bytes.count)

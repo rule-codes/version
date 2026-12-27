@@ -45,7 +45,7 @@
     extension Version.Scanner {
 
         static func string(_ run: ArraySlice<Byte>) -> Swift::String {
-            Swift::String(decoding: run.lazy.map(\.bitPattern), as: Swift::UTF8.self)
+            Swift::String(decoding: run, as: Swift::UTF8.self)
         }
 
         static func value(of digits: ArraySlice<Byte>) -> Swift::UInt? {
