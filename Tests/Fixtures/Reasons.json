@@ -1,7 +1,7 @@
 [
   {
     "place": "Sources/Version/Integrations/Parser/Version.Scanner.swift range precondition",
-    "digest": "6ef487cabe008818-fc08d051db309add",
+    "digest": "6ef487cabe008818-620d0a0cbadf3d05",
     "claim": "safe",
     "reason": "Version.range(between:and:) hands over min(one, other) as the start and max(one, other) as the end, so the start is never above the end, and an end before its start is the only pair this initializer refuses.",
     "writer": 9662
