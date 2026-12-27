@@ -44,10 +44,10 @@ let package = Package(
             dependencies: [
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "Parser", package: "parser"),
-                .product(name: "Ordinal", package: "ordinal"),
-                .product(name: "Text", package: "text"),
-                .product(name: "Serializer", package: "serializer"),
+                .product(name: "Parser", package: "parser", condition: .when(traits: ["Parser"])),
+                .product(name: "Ordinal", package: "ordinal", condition: .when(traits: ["Parser"])),
+                .product(name: "Text", package: "text", condition: .when(traits: ["Parser"])),
+                .product(name: "Serializer", package: "serializer", condition: .when(traits: ["Serializer"])),
                 .product(name: "Product Macro", package: "product"),
             ],
             path: "Sources/Version"
@@ -58,10 +58,10 @@ let package = Package(
                 .target(name: "Version"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "Parser", package: "parser"),
-                .product(name: "Text", package: "text"),
-                .product(name: "Ordinal", package: "ordinal"),
-                .product(name: "Serializer", package: "serializer"),
+                .product(name: "Parser", package: "parser", condition: .when(traits: ["Parser", "Serializer"])),
+                .product(name: "Text", package: "text", condition: .when(traits: ["Parser", "Serializer"])),
+                .product(name: "Ordinal", package: "ordinal", condition: .when(traits: ["Parser", "Serializer"])),
+                .product(name: "Serializer", package: "serializer", condition: .when(traits: ["Parser", "Serializer"])),
             ],
             path: "Tests/Version Tests"
         ),
@@ -90,9 +90,9 @@ let package = Package(
                 .product(name: "Calendar Gregorian", package: "calendar", condition: .when(traits: ["Calendar"])),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Tagged", package: "tagged"),
-                .product(name: "Text", package: "text"),
-                .product(name: "Ordinal", package: "ordinal"),
-                .product(name: "Serializer", package: "serializer"),
+                .product(name: "Text", package: "text", condition: .when(traits: ["Calendar", "Parser", "Serializer"])),
+                .product(name: "Ordinal", package: "ordinal", condition: .when(traits: ["Calendar", "Parser"])),
+                .product(name: "Serializer", package: "serializer", condition: .when(traits: ["Calendar", "Serializer"])),
             ]
         ),
         .target(
