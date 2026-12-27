@@ -41,7 +41,7 @@
                     range: Self.range(from: 0, to: offset)
                 )
             }
-            let year = Calendar::Calendar.Gregorian.Year(rawYear)
+            let year = Calendar::Calendar.Gregorian.Year(rawValue: rawYear)
 
             var month: Calendar::Calendar.Gregorian.Month?
             var micro: Swift::UInt?
