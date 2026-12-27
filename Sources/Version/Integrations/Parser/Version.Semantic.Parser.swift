@@ -1,6 +1,5 @@
 #if Parser
     public import Byte
-    internal import Ordinal
     public import Parser
     internal import Text
 
@@ -19,37 +18,23 @@
         public typealias Failure = Version.Semantic.Parser.Error
 
         public func parse(_ input: inout ArraySlice<Byte>) throws(Failure) -> Output {
-            let originalLength = Self.findSemVerEnd(in: input)
-            let originalString = Self.string(from: input, count: originalLength)
-            var offset = 0
+            var scanner = Version.Scanner(input)
+            defer { input = scanner.rest }
 
-            let major = try Self.parseCoreNumber(&input, offset: &offset, in: originalString)
-            try Self.consumeDelimiter(0x2E, in: &input, offset: &offset, original: originalString)
-            let minor = try Self.parseCoreNumber(&input, offset: &offset, in: originalString)
-            try Self.consumeDelimiter(0x2E, in: &input, offset: &offset, original: originalString)
-            let patch = try Self.parseCoreNumber(&input, offset: &offset, in: originalString)
-
-            var prerelease: [Version.Semantic.Identifier] = []
-            if !input.isEmpty, input[input.startIndex + 0].bitPattern == 0x2D {
-                input.removeFirst(1)
-                offset += 1
-                prerelease = try Self.parsePreReleaseIdentifiers(
-                    &input,
-                    offset: &offset,
-                    original: originalString
-                )
-            }
-
-            var build: [Swift::String] = []
-            if !input.isEmpty, input[input.startIndex + 0].bitPattern == 0x2B {
-                input.removeFirst(1)
-                offset += 1
-                build = try Self.parseBuildMetadataIdentifiers(
-                    &input,
-                    offset: &offset,
-                    original: originalString
-                )
-            }
+            let major = try Self.parseCoreNumber(&scanner)
+            try Self.consumeDot(&scanner)
+            let minor = try Self.parseCoreNumber(&scanner)
+            try Self.consumeDot(&scanner)
+            let patch = try Self.parseCoreNumber(&scanner)
+            let prerelease =
+                scanner.take(0x2D)
+                ? try Self.parseIdentifiers(&scanner, empty: Failure.emptyPreReleaseIdentifier, as: Self.prereleaseIdentifier) : []
+            let build =
+                scanner.take(0x2B)
+                ? try Self.parseIdentifiers(&scanner, empty: Failure.emptyBuildMetadataIdentifier) {
+                    _,
+                    run in Version.Scanner.string(run)
+                } : []
 
             return Version.Semantic(
                 major: .init(major),
@@ -60,76 +45,39 @@
             )
         }
 
-        static func findSemVerEnd(in input: ArraySlice<Byte>) -> Swift::Int {
-            var offset = 0
-            while offset < input.count, Self.isSemVerByte(input[input.startIndex + offset]) {
-                offset += 1
-            }
-            return offset
+        static func original(_ scanner: Version.Scanner) -> Swift::String {
+            Version.Scanner.string(scanner.text.prefix(while: Self.isSemVerByte))
         }
 
-        static func parseCoreNumber(
-            _ input: inout ArraySlice<Byte>,
-            offset: inout Swift::Int,
-            in originalString: Swift::String
-        ) throws(Failure) -> Swift::UInt {
-            let startOffset = offset
-            guard !input.isEmpty, Self.isDigit(input[input.startIndex + 0]) else {
+        static func parseCoreNumber(_ scanner: inout Version.Scanner) throws(Failure) -> Swift::UInt {
+            let digits = scanner.rest.prefix(while: Version.Scanner.isDigit)
+            guard let first = digits.first, first.bitPattern != 0x30 || digits.count == 1 else {
                 throw .invalidVersionCoreIdentifier(
-                    input: originalString,
-                    identifier: "",
-                    range: Self.range(from: startOffset, to: startOffset)
+                    input: Self.original(scanner),
+                    identifier: Version.Scanner.string(digits),
+                    range: scanner.range(of: digits)
                 )
             }
-            let firstByte = input[input.startIndex + 0]
-
-            var count = 0
-            while count < input.count, Self.isDigit(input[input.startIndex + count]) {
-                count += 1
-            }
-            let identifier = Self.string(from: input, count: count)
-            if firstByte.bitPattern == 0x30, count > 1 {
-                throw .invalidVersionCoreIdentifier(
-                    input: originalString,
-                    identifier: identifier,
-                    range: Self.range(from: startOffset, to: startOffset + count)
+            guard let value = Version.Scanner.value(of: digits) else {
+                throw .overflowingVersionCoreIdentifier(
+                    input: Self.original(scanner),
+                    identifier: Version.Scanner.string(digits),
+                    range: scanner.range(of: digits)
                 )
             }
-
-            var value: Swift::UInt = 0
-            for byte in input.prefix(count) {
-                let digit = Swift::UInt(byte.bitPattern - 0x30)
-                let (scaled, multipliedOverflow) = value.multipliedReportingOverflow(by: 10)
-                let (next, addedOverflow) = scaled.addingReportingOverflow(digit)
-                guard !multipliedOverflow, !addedOverflow else {
-                    throw .overflowingVersionCoreIdentifier(
-                        input: originalString,
-                        identifier: identifier,
-                        range: Self.range(from: startOffset, to: startOffset + count)
-                    )
-                }
-                value = next
-            }
-            input.removeFirst(count)
-            offset += count
+            scanner.take(digits)
             return value
         }
 
-        static func consumeDelimiter(
-            _ byte: Swift::UInt8,
-            in input: inout ArraySlice<Byte>,
-            offset: inout Swift::Int,
-            original originalString: Swift::String
-        ) throws(Failure) {
-            guard !input.isEmpty, input[input.startIndex + 0].bitPattern == byte else {
+        static func consumeDot(_ scanner: inout Version.Scanner) throws(Failure) {
+            guard scanner.take(0x2E) else {
+                let original = Self.original(scanner)
                 throw .invalidVersionCoreIdentifierCount(
-                    input: originalString,
-                    found: Self.countCoreParts(in: originalString),
-                    range: Self.range(from: offset, to: offset)
+                    input: original,
+                    found: Self.countCoreParts(in: original),
+                    range: scanner.range(of: [])
                 )
             }
-            input.removeFirst(1)
-            offset += 1
         }
 
         static func countCoreParts(in original: Swift::String) -> Swift::Int {
@@ -141,123 +89,40 @@
             return count
         }
 
-        static func parsePreReleaseIdentifiers(
-            _ input: inout ArraySlice<Byte>,
-            offset: inout Swift::Int,
-            original originalString: Swift::String
-        ) throws(Failure) -> [Version.Semantic.Identifier] {
-            var identifiers: [Version.Semantic.Identifier] = []
-            identifiers.reserveCapacity(Self.identifierCount(in: input))
+        static func parseIdentifiers<Identifier>(
+            _ scanner: inout Version.Scanner,
+            empty: (Swift::String, Text.Range) -> Failure,
+            as identifier: (Version.Scanner, ArraySlice<Byte>) throws(Failure) -> Identifier
+        ) throws(Failure) -> [Identifier] {
+            var identifiers: [Identifier] = []
+            identifiers.reserveCapacity(
+                1 &+ scanner.rest.prefix { Self.isSemVerByte($0) && $0.bitPattern != 0x2B }.count { $0.bitPattern == 0x2E }
+            )
             repeat {
-                let startOffset = offset
-                let (text, count) = Self.takeIdentifier(from: input)
-                if count == 0 {
-                    throw .emptyPreReleaseIdentifier(
-                        input: originalString,
-                        range: Self.range(from: startOffset, to: startOffset)
-                    )
+                let run = scanner.rest.prefix(while: Self.isIdentifierByte)
+                guard !run.isEmpty else {
+                    throw empty(Self.original(scanner), scanner.range(of: run))
                 }
-                let valid = (0..<count).allSatisfy {
-                    Self.isIdentifierByte(input[input.startIndex + $0])
-                }
-                let range = Self.range(from: startOffset, to: startOffset + count)
-                guard valid else {
-                    throw .invalidPreReleaseIdentifierCharacters(
-                        input: originalString,
-                        identifier: text,
-                        range: range
-                    )
-                }
-                let allDigits = (0..<count).allSatisfy { Self.isDigit(input[input.startIndex + $0]) }
-                if allDigits {
-                    guard let number = Version.Semantic.Identifier.Number(text) else {
-                        throw .leadingZeroInNumericPreReleaseIdentifier(
-                            input: originalString,
-                            identifier: text,
-                            range: range
-                        )
-                    }
-                    identifiers.append(.numeric(number))
-                } else {
-                    identifiers.append(.alphanumeric(text))
-                }
-                input.removeFirst(count)
-                offset += count
-            } while Self.consumeIfDot(&input, offset: &offset)
+                identifiers.append(try identifier(scanner, run))
+                scanner.take(run)
+            } while scanner.take(0x2E)
             return identifiers
         }
 
-        static func parseBuildMetadataIdentifiers(
-            _ input: inout ArraySlice<Byte>,
-            offset: inout Swift::Int,
-            original originalString: Swift::String
-        ) throws(Failure) -> [Swift::String] {
-            var identifiers: [Swift::String] = []
-            identifiers.reserveCapacity(Self.identifierCount(in: input))
-            repeat {
-                let startOffset = offset
-                let (text, count) = Self.takeIdentifier(from: input)
-                if count == 0 {
-                    throw .emptyBuildMetadataIdentifier(
-                        input: originalString,
-                        range: Self.range(from: startOffset, to: startOffset)
-                    )
-                }
-                let valid = (0..<count).allSatisfy {
-                    Self.isIdentifierByte(input[input.startIndex + $0])
-                }
-                guard valid else {
-                    throw .invalidBuildMetadataIdentifierCharacters(
-                        input: originalString,
-                        identifier: text,
-                        range: Self.range(from: startOffset, to: startOffset + count)
-                    )
-                }
-                identifiers.append(text)
-                input.removeFirst(count)
-                offset += count
-            } while Self.consumeIfDot(&input, offset: &offset)
-            return identifiers
-        }
-
-        static func takeIdentifier(from input: ArraySlice<Byte>) -> (Swift::String, Swift::Int) {
-            var count = 0
-            while count < input.count, Self.isIdentifierByte(input[input.startIndex + count]) {
-                count += 1
-            }
-            return (Self.string(from: input, count: count), count)
-        }
-
-        static func identifierCount(in input: ArraySlice<Byte>) -> Swift::Int {
-            var count = 1
-            for byte in input {
-                guard Self.isSemVerByte(byte), byte.bitPattern != 0x2B else { break }
-                if byte.bitPattern == 0x2E { count += 1 }
-            }
-            return count
-        }
-
-        static func consumeIfDot(_ input: inout ArraySlice<Byte>, offset: inout Swift::Int) -> Swift::Bool {
-            guard !input.isEmpty, input[input.startIndex + 0].bitPattern == 0x2E else { return false }
-            input.removeFirst(1)
-            offset += 1
-            return true
-        }
-
-        static func string(from input: ArraySlice<Byte>, count: Swift::Int) -> Swift::String {
-            let bytes = (0..<count).map { input[input.startIndex + $0].bitPattern }
-            return Swift::String(decoding: bytes, as: Swift::UTF8.self)
-        }
-
-        static func range(from start: Swift::Int, to end: Swift::Int) -> Text.Range {
-            do throws(Text.Range.Error) {
-                return try Text.Range(
-                    start: Text.Position(_unchecked: Ordinal(Swift::UInt(start))),
-                    end: Text.Position(_unchecked: Ordinal(Swift::UInt(end)))
+        static func prereleaseIdentifier(
+            _ scanner: Version.Scanner,
+            _ run: ArraySlice<Byte>
+        ) throws(Failure) -> Version.Semantic.Identifier {
+            let text = Version.Scanner.string(run)
+            if let number = Version.Semantic.Identifier.Number(text) { return .numeric(number) }
+            guard !run.allSatisfy(Version.Scanner.isDigit) else {
+                throw .leadingZeroInNumericPreReleaseIdentifier(
+                    input: Self.original(scanner),
+                    identifier: text,
+                    range: scanner.range(of: run)
                 )
-            } catch {
-                preconditionFailure()
             }
+            return .alphanumeric(text)
         }
 
         static func isSemVerByte(_ byte: Byte) -> Swift::Bool {
@@ -266,14 +131,10 @@
 
         static func isIdentifierByte(_ byte: Byte) -> Swift::Bool {
             let value = byte.bitPattern
-            return Self.isDigit(byte)
+            return Version.Scanner.isDigit(byte)
                 || (0x41...0x5A).contains(value)
                 || (0x61...0x7A).contains(value)
                 || value == 0x2D
-        }
-
-        static func isDigit(_ byte: Byte) -> Swift::Bool {
-            (0x30...0x39).contains(byte.bitPattern)
         }
     }
 

@@ -61,6 +61,61 @@
                 }
             }
 
+            @Test(
+                arguments: [
+                    ("", .invalidVersionCoreIdentifier(input: "", identifier: "", range: Self.range(0, 0)), ""),
+                    ("1.02.3", .invalidVersionCoreIdentifier(input: "1.02.3", identifier: "02", range: Self.range(2, 4)), "02.3"),
+                    ("1.2-a.b", .invalidVersionCoreIdentifierCount(input: "1.2-a.b", found: 2, range: Self.range(3, 3)), "-a.b"),
+                    ("1+a.b", .invalidVersionCoreIdentifierCount(input: "1+a.b", found: 1, range: Self.range(1, 1)), "+a.b"),
+                    ("1.0.0-a..b", .emptyPreReleaseIdentifier(input: "1.0.0-a..b", range: Self.range(8, 8)), ".b"),
+                    ("1.0.0-a.01 x", .leadingZeroInNumericPreReleaseIdentifier(input: "1.0.0-a.01", identifier: "01", range: Self.range(8, 10)), "01 x"),
+                    ("1.0.0+a.", .emptyBuildMetadataIdentifier(input: "1.0.0+a.", range: Self.range(8, 8)), ""),
+                    (
+                        "1.\(UInt.max)0.3",
+                        .overflowingVersionCoreIdentifier(
+                            input: "1.\(UInt.max)0.3",
+                            identifier: "\(UInt.max)0",
+                            range: Self.range(2, 3 + UInt("\(UInt.max)".utf8.count))
+                        ), "\(UInt.max)0.3"
+                    ),
+                ] as [(String, Version.Semantic.Parser.Error, String)]
+            )
+            func `Each refusal states its reason, text and range, and leaves the input at the refused part`(
+                _ text: String,
+                _ refusal: Version.Semantic.Parser.Error,
+                _ rest: String
+            ) {
+                var input = [Byte](utf8: "x" + text).dropFirst()
+                do throws(Version.Semantic.Parser.Error) {
+                    _ = try Version.Semantic.Parser().parse(&input)
+                    Issue.record("expected throw")
+                } catch {
+                    #expect(error == refusal)
+                    #expect(input.map(\.bitPattern) == Array(rest.utf8))
+                }
+            }
+
+            @Test
+            func `Every refusal gives the text it read and the range it refused`() {
+                let range = Self.range(1, 2)
+                let refusals: [Version.Semantic.Parser.Error] = [
+                    .invalidVersionCoreIdentifierCount(input: "read", found: 1, range: range),
+                    .invalidVersionCoreIdentifier(input: "read", identifier: "", range: range),
+                    .overflowingVersionCoreIdentifier(input: "read", identifier: "", range: range),
+                    .emptyPreReleaseIdentifier(input: "read", range: range),
+                    .leadingZeroInNumericPreReleaseIdentifier(input: "read", identifier: "", range: range),
+                    .emptyBuildMetadataIdentifier(input: "read", range: range),
+                ]
+                for refusal in refusals {
+                    #expect(refusal.input == "read")
+                    #expect(refusal.range == range)
+                }
+            }
+
+            static func range(_ start: UInt, _ end: UInt) -> Text.Range {
+                do throws(Text.Range.Error) { return try Text.Range(start: .init(Ordinal(start)), end: .init(Ordinal(end))) } catch { fatalError("\(error)") }
+            }
+
             @Test(arguments: [
                 ("1.2", "1.2"), ("01.0.0", "01.0.0"), ("1.0.0- x", "1.0.0-"), ("1.0.0-01", "1.0.0-01"), ("1.0.0+", "1.0.0+"),
             ])

@@ -34,7 +34,7 @@
 
         @Test
         func `Semantic init parsing a prerelease version by hand`() {
-            Self.record("Version.Semantic.init(parsing:)", expected: 8) {
+            Self.record("Version.Semantic.init(parsing:)", expected: 4) {
                 Benchmark.consume(Version.Semantic(parsing: Self.prerelease))
             }
         }
@@ -44,6 +44,14 @@
             Self.record("Version.Tools.init(parsing:)", expected: 2) {
                 Benchmark.consume(Version.Tools(parsing: Self.invalid))
             }
+        }
+
+        @Test
+        func `Semantic bumps by hand`() {
+            let version = Version.Semantic(major: 1, minor: 2, patch: 3)
+            Self.record("Version.Semantic.Bumped.major", expected: 0) { Benchmark.consume(version.bumped.major) }
+            Self.record("Version.Semantic.Bumped.minor", expected: 0) { Benchmark.consume(version.bumped.minor) }
+            Self.record("Version.Semantic.Bumped.patch", expected: 0) { Benchmark.consume(version.bumped.patch) }
         }
     }
 #endif

@@ -32,7 +32,7 @@ extension `Version.Semantic.Phase Tests` {
         func `Major bump from zero crosses to stable`() {
             let initial = Version.Semantic(major: 0, minor: 99, patch: 99)
             #expect(initial.phase == .initial)
-            #expect(initial.bumped.major.phase == .stable)
+            #expect(initial.bumped.major?.phase == .stable)
         }
     }
 }

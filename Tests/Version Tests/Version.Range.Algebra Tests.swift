@@ -129,5 +129,45 @@ extension `Version.Range.Algebra Tests` {
             #expect(!halfOpen.isSubset(of: openClosed))
             #expect(!openClosed.isSubset(of: halfOpen))
         }
+
+        static let bounds: [Version.Range<Swift::Int>.Bound] =
+            [.unbounded] + [0, 2, 4].flatMap { [.inclusive($0), .exclusive($0)] }
+
+        static let ranges: [Version.Range<Swift::Int>] =
+            bounds.flatMap { lower in bounds.map { Version.Range(lower: lower, upper: $0) } }
+
+        static func members(_ range: Version.Range<Swift::Int>) -> [Swift::Int] {
+            (-1...5).filter(range.contains)
+        }
+
+        @Test
+        func `A range is empty exactly when no value lies in it`() {
+            for range in Self.ranges {
+                #expect(range.isEmpty == Self.members(range).isEmpty, "\(range)")
+            }
+        }
+
+        @Test
+        func `An intersection holds exactly the values both ranges hold`() {
+            for one in Self.ranges {
+                for other in Self.ranges {
+                    let shared = Self.members(one).filter(other.contains)
+                    #expect(Self.members(one.intersection(other)) == shared, "\(one) \(other)")
+                    #expect(one.overlaps(other) == !shared.isEmpty, "\(one) \(other)")
+                }
+            }
+        }
+
+        @Test
+        func `A range is a subset exactly when the other holds all its values`() {
+            for one in Self.ranges {
+                for other in Self.ranges {
+                    let held = Self.members(one).allSatisfy(other.contains)
+                    #expect(one.isSubset(of: other) == held, "\(one) \(other)")
+                    #expect(other.isSuperset(of: one) == held, "\(one) \(other)")
+                    #expect(other.contains(one) == held, "\(one) \(other)")
+                }
+            }
+        }
     }
 }

@@ -19,30 +19,30 @@ extension Version.Semantic {
 extension Version.Semantic.Bumped {
 
     @inlinable
-    public var major: Version.Semantic {
-        Version.Semantic(
-            major: .init(self.base.major.underlying + 1),
-            minor: 0,
-            patch: 0
-        )
+    public var major: Version.Semantic? {
+        Self.next(self.base.major.underlying).map {
+            Version.Semantic(major: .init($0), minor: 0, patch: 0)
+        }
     }
 
     @inlinable
-    public var minor: Version.Semantic {
-        Version.Semantic(
-            major: self.base.major,
-            minor: .init(self.base.minor.underlying + 1),
-            patch: 0
-        )
+    public var minor: Version.Semantic? {
+        Self.next(self.base.minor.underlying).map {
+            Version.Semantic(major: self.base.major, minor: .init($0), patch: 0)
+        }
     }
 
     @inlinable
-    public var patch: Version.Semantic {
-        Version.Semantic(
-            major: self.base.major,
-            minor: self.base.minor,
-            patch: .init(self.base.patch.underlying + 1)
-        )
+    public var patch: Version.Semantic? {
+        Self.next(self.base.patch.underlying).map {
+            Version.Semantic(major: self.base.major, minor: self.base.minor, patch: .init($0))
+        }
+    }
+
+    @usableFromInline
+    static func next(_ component: Swift::UInt) -> Swift::UInt? {
+        let (next, overflow) = component.addingReportingOverflow(1)
+        return overflow ? nil : next
     }
 }
 

@@ -1,0 +1,23 @@
+[
+  {
+    "place": "Sources/Version/Integrations/Parser/Version.Scanner.swift range precondition",
+    "digest": "6ef487cabe008818-fc08d051db309add",
+    "claim": "safe",
+    "reason": "Version.range(between:and:) hands over min(one, other) as the start and max(one, other) as the end, so the start is never above the end, and an end before its start is the only pair this initializer refuses.",
+    "writer": 9662
+  },
+  {
+    "place": "Sources/Version/Integrations/Parser/Version.Scanner.swift Version.range unrun",
+    "digest": "c35af65af84e8c22",
+    "claim": "unreachable",
+    "reason": "Version.range(between:and:) hands Text.Range min(one, other) as the start and max(one, other) as the end, and an end before its start is the only pair it refuses, so nothing is thrown; the compiler asks for the catch, for the initializer throws, and nothing goes on after its return and its catch.",
+    "writer": 9662
+  },
+  {
+    "place": "Sources/Version/Integrations/Parser/Version.Scanner.swift Version.range unrun",
+    "digest": "4865f3e641cf40e4",
+    "claim": "unreachable",
+    "reason": "Version.range(between:and:) hands Text.Range min(one, other) as the start and max(one, other) as the end, and an end before its start is the only pair it refuses, so nothing is thrown; the compiler asks for the catch, for the initializer throws, and nothing goes on after its return and its catch.",
+    "writer": 9662
+  }
+]

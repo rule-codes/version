@@ -18,12 +18,6 @@
             case invalidMonth(input: Swift::String, value: Swift::Int, range: Text.Range)
 
             case emptyModifier(input: Swift::String, range: Text.Range)
-
-            case invalidModifierCharacters(
-                input: Swift::String,
-                modifier: Swift::String,
-                range: Text.Range
-            )
         }
     }
 
@@ -36,7 +30,6 @@
             case .invalidCalendarIdentifier(_, _, let range): return range
             case .invalidMonth(_, _, let range): return range
             case .emptyModifier(_, let range): return range
-            case .invalidModifierCharacters(_, _, let range): return range
             }
         }
 
@@ -47,7 +40,6 @@
             case .invalidCalendarIdentifier(let input, _, _): return input
             case .invalidMonth(let input, _, _): return input
             case .emptyModifier(let input, _): return input
-            case .invalidModifierCharacters(let input, _, _): return input
             }
         }
     }

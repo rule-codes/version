@@ -63,6 +63,15 @@
                 }
             }
 
+            @Test(arguments: [("0.0.0", 0, 0, 0), ("10.0.\(UInt.max)", 10, 0, UInt.max)] as [(String, UInt, UInt, UInt)])
+            func `A zero alone and the greatest component are read`(_ text: String, _ major: UInt, _ minor: UInt, _ patch: UInt) {
+                #expect(Version.Tools(parsing: text) == Version.Tools(major: .init(major), minor: .init(minor), patch: .init(patch)))
+                #expect(
+                    Version.Semantic(parsing: text)
+                        == Version.Semantic(major: .init(major), minor: .init(minor), patch: .init(patch))
+                )
+            }
+
             @Test
             func `Parsing a string takes the whole string or nothing`() {
                 #expect(Version.Tools(parsing: "6.4.1") == Version.Tools(major: 6, minor: 4, patch: 1))

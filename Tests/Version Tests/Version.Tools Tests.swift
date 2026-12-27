@@ -11,6 +11,14 @@ extension `Version.Tools Tests` {
         }
 
         @Test
+        func `Major orders before minor and patch`() {
+            let lower = Version.Tools(major: 5, minor: 10, patch: 2)
+            let higher = Version.Tools(major: 6, minor: 0)
+            #expect(lower < higher)
+            #expect(!(higher < lower))
+        }
+
+        @Test
         func `Patch participates in ordering`() {
             let lhs = Version.Tools(major: 6, minor: 4, patch: 0)
             let rhs = Version.Tools(major: 6, minor: 4, patch: 1)

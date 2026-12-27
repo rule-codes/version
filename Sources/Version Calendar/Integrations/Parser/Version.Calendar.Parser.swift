@@ -31,14 +31,14 @@
 
         public func parse(_ input: inout Input) throws(Version.Calendar.Error) -> Version.Calendar {
             let origin = input.checkpoint
-            var offset: Swift::UInt = 0
+            var offset = Offset()
 
             let yearValue = try Self.parseNumber(&input, offset: &offset, from: origin)
             guard let rawYear = Swift::Int(exactly: yearValue) else {
                 throw .invalidCalendarIdentifier(
                     input: Self.calendarString(in: &input, from: origin),
                     identifier: Swift::String(yearValue),
-                    range: Self.range(from: 0, to: offset)
+                    range: Version.range(between: 0, and: offset.value)
                 )
             }
             let year = Calendar::Calendar.Gregorian.Year(rawValue: rawYear)
@@ -47,14 +47,14 @@
             var micro: Swift::UInt?
 
             if Self.consume(0x2E, from: &input) {
-                offset += 1
-                let monthStart = offset
+                offset.advance()
+                let monthStart = offset.value
                 let monthValue = try Self.parseNumber(&input, offset: &offset, from: origin)
                 guard let rawMonth = Swift::Int(exactly: monthValue) else {
                     throw .invalidCalendarIdentifier(
                         input: Self.calendarString(in: &input, from: origin),
                         identifier: Swift::String(monthValue),
-                        range: Self.range(from: monthStart, to: offset)
+                        range: Version.range(between: monthStart, and: offset.value)
                     )
                 }
                 do throws(Calendar::Calendar.Gregorian.Month.Error) {
@@ -63,19 +63,19 @@
                     throw .invalidMonth(
                         input: Self.calendarString(in: &input, from: origin),
                         value: rawMonth,
-                        range: Self.range(from: monthStart, to: offset)
+                        range: Version.range(between: monthStart, and: offset.value)
                     )
                 }
                 if Self.consume(0x2E, from: &input) {
-                    offset += 1
+                    offset.advance()
                     micro = try Self.parseNumber(&input, offset: &offset, from: origin)
                 }
             }
 
             var modifier: Swift::String?
             if Self.consume(0x2D, from: &input) {
-                offset += 1
-                modifier = try Self.parseModifier(&input, offset: &offset, from: origin)
+                offset.advance()
+                modifier = try Self.parseModifier(&input, from: origin, at: offset)
             }
 
             switch (month, micro) {
@@ -107,8 +107,7 @@
             input.seek(to: start)
             var bytes: [Byte] = []
             bytes.reserveCapacity(count)
-            for _ in 0..<count {
-                guard let byte = input.next() else { break }
+            while bytes.count < count, let byte = input.next() {
                 bytes.append(byte)
             }
             return bytes
@@ -127,58 +126,60 @@
             Swift::String(decoding: bytes.map(\.bitPattern), as: Swift::UTF8.self)
         }
 
+        static func take(
+            _ input: inout Input,
+            offset: inout Offset,
+            where predicate: (Byte) -> Swift::Bool
+        ) -> Byte? {
+            let mark = input.checkpoint
+            if let byte = input.next(), predicate(byte) {
+                offset.advance()
+                return byte
+            }
+            input.seek(to: mark)
+            return nil
+        }
+
         static func parseNumber(
             _ input: inout Input,
-            offset: inout Swift::UInt,
+            offset: inout Offset,
             from origin: Input.Checkpoint
         ) throws(Version.Calendar.Error) -> Swift::UInt {
-            let start = offset
+            let start = offset.value
             let mark = input.checkpoint
-            var end = mark
-            var count: Swift::UInt = 0
             var value: Swift::UInt = 0
             var overflows = false
-            while let byte = input.next(), ASCII.Classification.isDigit(byte.bitPattern) {
+            while let byte = Self.take(&input, offset: &offset, where: { ASCII.Classification.isDigit($0.bitPattern) }) {
                 let (scaled, scaling) = value.multipliedReportingOverflow(by: 10)
-                let (next, adding) = scaled.addingReportingOverflow(Swift::UInt(byte.bitPattern - 0x30))
+                let (next, adding) = scaled.addingReportingOverflow(Swift::UInt(byte.bitPattern &- 0x30))
                 overflows = overflows || scaling || adding
                 value = next
-                count += 1
-                end = input.checkpoint
             }
-            guard count > 0, !overflows else {
+            guard offset.value != start, !overflows else {
                 input.seek(to: mark)
-                let digits = count == 0 ? [] : Self.scan(&input) { ASCII.Classification.isDigit($0.bitPattern) }
+                let digits = Self.scan(&input) { ASCII.Classification.isDigit($0.bitPattern) }
                 throw .invalidCalendarIdentifier(
                     input: Self.calendarString(in: &input, from: origin),
                     identifier: Self.string(digits),
-                    range: Self.range(from: start, to: start + count)
+                    range: Version.range(between: start, and: offset.value)
                 )
             }
-            input.seek(to: end)
-            offset = start + count
             return value
         }
 
         static func parseModifier(
             _ input: inout Input,
-            offset: inout Swift::UInt,
-            from origin: Input.Checkpoint
+            from origin: Input.Checkpoint,
+            at offset: Offset
         ) throws(Version.Calendar.Error) -> Swift::String {
-            let start = offset
             let bytes = Self.scan(&input) { Version.Calendar.isModifierByte($0) }
-            offset += Swift::UInt(bytes.count)
-            if bytes.isEmpty {
+            guard !bytes.isEmpty else {
                 throw .emptyModifier(
                     input: Self.calendarString(in: &input, from: origin),
-                    range: Self.range(from: start, to: start)
+                    range: Version.range(between: offset.value, and: offset.value)
                 )
             }
             return Self.string(bytes)
-        }
-
-        static func range(from start: Swift::UInt, to end: Swift::UInt) -> Text.Range {
-            Version.Calendar.range(from: start, to: end)
         }
     }
 

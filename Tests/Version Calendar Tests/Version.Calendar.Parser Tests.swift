@@ -213,4 +213,85 @@
             #expect(input.map(\.bitPattern) == Array(" next".utf8))
         }
     }
+
+    extension Version.Calendar.`Calendar version`.`Rejection` {
+        @Test(
+            arguments: [
+                ("x", .invalidCalendarIdentifier(input: "x", identifier: "", range: Self.range(0, 0)), "x"),
+                (
+                    "\(UInt.max).1",
+                    .invalidCalendarIdentifier(
+                        input: "\(UInt.max).1",
+                        identifier: "\(UInt.max)",
+                        range: Self.range(0, UInt("\(UInt.max)".utf8.count))
+                    ), ".1"
+                ),
+                (
+                    "2026.\(UInt.max)-a",
+                    .invalidCalendarIdentifier(
+                        input: "2026.\(UInt.max)-a",
+                        identifier: "\(UInt.max)",
+                        range: Self.range(5, 5 + UInt("\(UInt.max)".utf8.count))
+                    ), "-a"
+                ),
+                (
+                    "2026.5.\(UInt.max)0.1 x",
+                    .invalidCalendarIdentifier(
+                        input: "2026.5.\(UInt.max)0.1",
+                        identifier: "\(UInt.max)0",
+                        range: Self.range(7, 8 + UInt("\(UInt.max)".utf8.count))
+                    ), ".1 x"
+                ),
+                ("2026.13.1 x", .invalidMonth(input: "2026.13.1", value: 13, range: Self.range(5, 7)), ".1 x"),
+                ("2026.05-!", .emptyModifier(input: "2026.05-", range: Self.range(8, 8)), "!"),
+            ] as [(String, Version.Calendar.Error, String)]
+        )
+        func `Each refusal states its reason, text and range, and leaves the input after what it read`(
+            _ text: String,
+            _ refusal: Version.Calendar.Error,
+            _ rest: String
+        ) {
+            var input = Swift::ArraySlice([Byte](utf8: text))
+            do throws(Version.Calendar.Error) {
+                _ = try Version.Calendar.parser.parse(&input)
+                Issue.record("expected throw")
+            } catch {
+                #expect(error == refusal)
+                #expect(input.map(\.bitPattern) == Array(rest.utf8))
+            }
+        }
+
+        @Test
+        func `Every refusal gives the text it read and the range it refused`() {
+            let range = Self.range(1, 2)
+            let refusals: [Version.Calendar.Error] = [
+                .nonASCIICharacters(input: "read", range: range),
+                .invalidCalendarIdentifier(input: "read", identifier: "", range: range),
+                .invalidMonth(input: "read", value: 13, range: range),
+                .emptyModifier(input: "read", range: range),
+            ]
+            for refusal in refusals {
+                #expect(refusal.input == "read")
+                #expect(refusal.range == range)
+            }
+        }
+
+        static func range(_ start: UInt, _ end: UInt) -> Text.Range {
+            do throws(Text.Range.Error) {
+                return try Text.Range(start: .init(Ordinal(start)), end: .init(Ordinal(end)))
+            } catch {
+                fatalError("\(error)")
+            }
+        }
+    }
+
+    extension Version.Calendar.`Calendar version`.`Comparison` {
+        @Test
+        func `Modifiers of one release order by their text`() throws(Version.Calendar.Error) {
+            let alpha = try Version.Calendar(parsing: "2026.05-alpha")
+            let beta = try Version.Calendar(parsing: "2026.05-beta")
+            #expect(alpha < beta)
+            #expect(!(beta < alpha))
+        }
+    }
 #endif

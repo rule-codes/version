@@ -114,5 +114,38 @@ extension `Version.Set.Algebra Tests` {
             #expect(union.intersection(range) == shared)
             #expect(range.intersection(union) == shared)
         }
+
+        static let sets: [Version.Set<Swift::Int>] = {
+            let plain: [Version.Set<Swift::Int>] = [
+                .empty, .any, .exact(1), .exact(3), .range(Version.Range(1..<3)), .range(Version.Range(lower: .exclusive(3), upper: .inclusive(1))),
+            ]
+            return plain + plain.flatMap { one in plain.map { .union([one, $0]) } } + [.union([]), .union([.union([.exact(1), .exact(3)]), .empty])]
+        }()
+
+        static func members(_ set: Version.Set<Swift::Int>) -> [Swift::Int] {
+            (0...4).filter(set.contains)
+        }
+
+        @Test
+        func `A set is empty exactly when no value lies in it, and its normal form holds the same values`() {
+            for set in Self.sets {
+                #expect(set.isEmpty == Self.members(set).isEmpty, "\(set)")
+                #expect(Self.members(set.normalized()) == Self.members(set), "\(set)")
+                #expect((set.normalized() == .empty) == set.isEmpty, "\(set)")
+            }
+        }
+
+        @Test
+        func `A union and an intersection hold the values of either set and of both`() {
+            for one in Self.sets {
+                for other in Self.sets {
+                    let either = (0...4).filter { one.contains($0) || other.contains($0) }
+                    let both = (0...4).filter { one.contains($0) && other.contains($0) }
+                    #expect(Self.members(one.union(other)) == either, "\(one) \(other)")
+                    #expect(Self.members(one.intersection(other)) == both, "\(one) \(other)")
+                    #expect((one.intersection(other) == .empty) == both.isEmpty, "\(one) \(other)")
+                }
+            }
+        }
     }
 }

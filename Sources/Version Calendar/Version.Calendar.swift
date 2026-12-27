@@ -85,15 +85,14 @@
 
         public var debugDescription: Swift::String {
             var text = ""
+            text.reserveCapacity(96 &+ (self.normalized().modifier?.utf8.count ?? 0))
             switch self {
             case .yearOnly(let year, let modifier):
-                text.reserveCapacity(Self.capacity(modifier))
                 text += ".yearOnly(year: "
                 text += Swift::String(Swift::Int(year))
                 Self.append(modifier, to: &text)
 
             case .yearMonth(let year, let month, let modifier):
-                text.reserveCapacity(Self.capacity(modifier))
                 text += ".yearMonth(year: "
                 text += Swift::String(Swift::Int(year))
                 text += ", month: "
@@ -101,7 +100,6 @@
                 Self.append(modifier, to: &text)
 
             case .full(let year, let month, let micro, let modifier):
-                text.reserveCapacity(Self.capacity(modifier))
                 text += ".full(year: "
                 text += Swift::String(Swift::Int(year))
                 text += ", month: "
@@ -111,10 +109,6 @@
                 Self.append(modifier, to: &text)
             }
             return text
-        }
-
-        static func capacity(_ modifier: Swift::String?) -> Swift::Int {
-            96 + (modifier?.utf8.count ?? 0)
         }
 
         static func append(_ modifier: Swift::String?, to text: inout Swift::String) {
@@ -127,44 +121,30 @@
 
 #if Parser && Calendar
 
-    public import Ordinal
     internal import Parser
-    public import Text
+    internal import Text
 
     extension Version.Calendar {
 
         public init(parsing calverString: Swift::String) throws(Version.Calendar.Error) {
-            let totalBytes = Swift::UInt(calverString.utf8.count)
             for (offset, byte) in calverString.utf8.enumerated() where byte >= 0x80 {
                 throw .nonASCIICharacters(
                     input: calverString,
-                    range: Self.range(from: Swift::UInt(offset), to: Swift::UInt(offset) + 1)
+                    range: Version.range(between: Swift::UInt(offset), and: Swift::UInt(offset) + 1)
                 )
             }
-            var input = Swift::ArraySlice([Byte](utf8: calverString))
+            let bytes = [Byte](utf8: calverString)
+            var input = Swift::ArraySlice(bytes)
             self = try Version.Calendar.Parser().parse(&input)
             if !input.isEmpty {
-                let remaining = Swift::UInt(input.count)
-                let consumed = totalBytes - remaining
-                let trailing = Swift::String(decoding: input.map(\.bitPattern), as: Swift::UTF8.self)
                 throw .invalidCalendarIdentifier(
                     input: calverString,
-                    identifier: trailing,
-                    range: Self.range(from: consumed, to: totalBytes)
+                    identifier: Swift::String(decoding: input.map(\.bitPattern), as: Swift::UTF8.self),
+                    range: Version.range(
+                        between: Swift::UInt(bytes.dropLast(input.count).count),
+                        and: Swift::UInt(bytes.count)
+                    )
                 )
-            }
-        }
-
-        @inlinable
-        package static func position(_ offset: Swift::UInt) -> Text.Position {
-            Text.Position(_unchecked: Ordinal(offset))
-        }
-
-        package static func range(from start: Swift::UInt, to end: Swift::UInt) -> Text.Range {
-            do throws(Text.Range.Error) {
-                return try Text.Range(start: Self.position(start), end: Self.position(end))
-            } catch {
-                preconditionFailure()
             }
         }
     }
