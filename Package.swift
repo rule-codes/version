@@ -79,7 +79,6 @@ let package = Package(
                 .product(name: "Checkpoint", package: "checkpoint", condition: .when(traits: ["Calendar"])),
                 .product(name: "Cursor", package: "cursor", condition: .when(traits: ["Calendar"])),
                 .product(name: "Iterator", package: "iterator", condition: .when(traits: ["Calendar"])),
-                .product(name: "Ordinal", package: "ordinal", condition: .when(traits: ["Calendar"])),
                 .product(name: "Text", package: "text", condition: .when(traits: ["Calendar"])),
                 .product(name: "Serializer", package: "serializer", condition: .when(traits: ["Calendar"])),
             ]
