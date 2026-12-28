@@ -37,6 +37,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/serializer", branch: "main"),
         .package(url: "https://github.com/rule-codes/carrier", branch: "main"),
         .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
+        .package(url: "https://github.com/rule-codes/random", branch: "main"),
     ],
     targets: [
         .target(
@@ -62,6 +63,7 @@ let package = Package(
                 .product(name: "Text", package: "text", condition: .when(traits: ["Parser", "Serializer"])),
                 .product(name: "Ordinal", package: "ordinal", condition: .when(traits: ["Parser", "Serializer"])),
                 .product(name: "Serializer", package: "serializer", condition: .when(traits: ["Parser", "Serializer"])),
+                .product(name: "Random", package: "random"),
             ],
             path: "Tests/Version Tests"
         ),

@@ -1,19 +1,8 @@
+import Random
 import Testing
 import Version
 
-private struct Seeded: Swift.RandomNumberGenerator {
-    var state: UInt64
-
-    mutating func next() -> UInt64 {
-        state &+= 0x9E37_79B9_7F4A_7C15
-        var mixed = state
-        mixed = (mixed ^ (mixed >> 30)) &* 0xBF58_476D_1CE4_E5B9
-        mixed = (mixed ^ (mixed >> 27)) &* 0x94D0_49BB_1331_11EB
-        return mixed ^ (mixed >> 31)
-    }
-}
-
-private func digits(_ length: Int, using generator: inout Seeded) -> String {
+private func digits(_ length: Int, using generator: inout Random.Splitmix64) -> String {
     let first = String(Int.random(in: 1...9, using: &generator))
     return (1..<length).reduce(into: first) { text, _ in
         text += String(Int.random(in: 0...9, using: &generator))
@@ -29,7 +18,7 @@ private func release(_ identifiers: [Version.Semantic.Identifier]) -> Version.Se
     struct `Version.Semantic.Identifier.Number Tests` {
         @Test(arguments: [19, 20, 21, 200])
         func `A numeric identifier of any length is read and written back as it was`(length: Int) throws {
-            var generator = Seeded(state: UInt64(length))
+            var generator = Random.Splitmix64(seed: UInt64(length))
             let text = "1.0.0-" + digits(length, using: &generator) + "+" + digits(length, using: &generator)
             let version = try #require(Version.Semantic(parsing: text))
             #expect(version.description == text)
@@ -88,7 +77,7 @@ private func release(_ identifiers: [Version.Semantic.Identifier]) -> Version.Se
 
         @Test
         func `Seeded random identifiers are totally ordered as their values are`() throws {
-            var generator = Seeded(state: 11)
+            var generator = Random.Splitmix64(seed: 11)
             var texts: [String] = []
             for _ in 0..<60 {
                 texts.append(digits(Int.random(in: 1...25, using: &generator), using: &generator))
