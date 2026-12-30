@@ -4,7 +4,7 @@ Use this package to compare, constrain, bump, parse or print version numbers.
 
 Class: atom.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
@@ -14,18 +14,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "Version Carrier", package: "version")`, which needs `traits: ["Carrier"]` on the `.package` line
 
 SwiftPM knows a package by the last part of its address, so an app that takes this package, directly or through another, and also wants mxcl/version must take mxcl/version as a copy or fork under another name and give its `Version` module an alias with `moduleAliases`.
-
-Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
-
-`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
-
-Module `Lazy` here has the same name as the one of guillermomuntaner/Burritos; to use both, write:
-
-`.product(name: "Burritos", package: "Burritos", moduleAliases: ["Lazy": "BurritosLazy"])`
-
-Module `Storage` here has the same name as the one of supabase/supabase-swift; to use both, write:
-
-`.product(name: "Storage", package: "supabase-swift", moduleAliases: ["Storage": "SupabaseStorage"])`
 
 Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
 
