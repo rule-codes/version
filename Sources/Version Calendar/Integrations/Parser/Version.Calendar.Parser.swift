@@ -193,4 +193,7 @@
             ASCII.Classification.isAlphanumeric(byte.bitPattern) || byte.bitPattern == 0x2D
         }
     }
+
+    extension Version.Calendar.Parser: Swift.Equatable where Input: Swift.Equatable {}
+    extension Version.Calendar.Parser: Swift.Hashable where Input: Swift.Hashable {}
 #endif

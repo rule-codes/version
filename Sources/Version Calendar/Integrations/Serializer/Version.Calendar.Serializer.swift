@@ -4,7 +4,7 @@
     public import Version
 
     extension Version.Calendar {
-        @frozen public struct Serializer<Buffer: Swift::RangeReplaceableCollection>: Swift::Sendable
+        @frozen public struct Serializer<Buffer: Swift::RangeReplaceableCollection>
         where Buffer: Swift::Sendable, Buffer.Element == Byte {
             @inlinable
             public init() {}
@@ -20,4 +20,7 @@
             buffer.append(contentsOf: output.description.utf8.lazy.map(Byte.init(bitPattern:)))
         }
     }
+
+    extension Version.Calendar.Serializer: Swift.Equatable where Buffer: Swift.Equatable {}
+    extension Version.Calendar.Serializer: Swift.Hashable where Buffer: Swift.Hashable {}
 #endif
