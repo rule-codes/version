@@ -57,7 +57,7 @@ extension Version.Tools {
         public static var parser: Version.Tools.Parser { Version.Tools.Parser() }
 
         public init?(parsing text: Swift::String) {
-            var input = Swift::ArraySlice(text.utf8.map(Byte.init(bitPattern:)))
+            var input = Swift::ArraySlice([Byte](utf8: text))
             do throws(Version.Tools.Parser.Error) {
                 let parsed = try Version.Tools.parser.parse(&input)
                 guard input.isEmpty else { return nil }

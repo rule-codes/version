@@ -88,7 +88,7 @@ extension Version.Semantic {
         public static var parser: Version.Semantic.Parser { Version.Semantic.Parser() }
 
         public init?(parsing text: Swift::String) {
-            var input = Swift::ArraySlice(text.utf8.map(Byte.init(bitPattern:)))
+            var input = Swift::ArraySlice([Byte](utf8: text))
             do throws(Version.Semantic.Parser.Error) {
                 let parsed = try Version.Semantic.parser.parse(&input)
                 guard input.isEmpty else { return nil }
